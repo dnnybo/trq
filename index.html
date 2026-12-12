@@ -68,6 +68,20 @@ table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;colo
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:rgba(16,14,12,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:6px 6px calc(4px + env(safe-area-inset-bottom))}
 nav.tabs button{flex:1;background:none;border:0;color:var(--faint);font-size:10.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0}
 nav.tabs button.on{color:var(--acc-a)}nav.tabs svg{width:24px;height:24px}
+#paircode{width:100%;background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:600 17px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;margin:8px 0 10px}
+.chathead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--dim);margin:0 2px 12px}.chathead i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--faint);margin-right:6px}.chathead i.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+#msgs{display:flex;flex-direction:column;gap:8px;padding-bottom:74px}
+.b{max-width:84%;padding:9px 13px;border-radius:18px;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.b:last-child{animation:pop .3s ease}@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+.b.me{align-self:flex-end;background:var(--acc-a);color:#1d1606;border-bottom-right-radius:6px}
+.b.ag{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.b.sys{align-self:center;background:none;color:var(--faint);font-size:11.5px;text-align:center;padding:2px 10px;max-width:92%}
+.b.err{align-self:flex-start;background:rgba(255,123,143,.1);color:var(--bad);font-size:13px}
+.typing span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dim);margin:0 2px;animation:dot 1.2s infinite}.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-2px)}}
+#composer{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));display:none;gap:8px;padding:8px 12px;background:rgba(13,12,11,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);z-index:4;margin:0}
+#composer textarea{flex:1;resize:none;background:var(--inset);border:1px solid var(--line);border-radius:20px;padding:9px 14px;color:var(--text);font:16px -apple-system,BlinkMacSystemFont,sans-serif;max-height:110px;outline:none}
+#composer button{width:38px;height:38px;border-radius:50%;border:0;background:var(--acc-a);color:#1d1606;font-size:19px;font-weight:700;flex:none;align-self:flex-end}
 .offline{display:none;background:rgba(255,123,143,.12);color:var(--bad);border-radius:12px;padding:8px 12px;font-size:12px;margin-bottom:10px}
 </style></head>
 <body>
@@ -104,6 +118,22 @@ nav.tabs button.on{color:var(--acc-a)}nav.tabs svg{width:24px;height:24px}
     <div class="card"><div class="cap"><span>Recently graded</span></div><table id="graded"></table></div>
   </section>
 
+  <!-- CHAT -->
+  <section class="page" id="p-chat">
+    <div class="card" id="pair">
+      <div class="cap"><span>Text the agent</span></div>
+      <p class="note">Your PC answers with Claude on your Claude subscription, so there's no API key. On the PC, open tRq Markets, go to <b>Settings → Phone link</b>, turn it on, and type the pairing code it shows here.</p>
+      <input id="paircode" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false">
+      <button class="btn" id="pairbtn">Pair with my PC</button>
+      <p class="note" id="pairmsg"></p>
+      <p class="note">Messages pass through ntfy.sh, a free relay, encrypted with a key made from the code, so the relay can't read them.</p>
+    </div>
+    <div id="chatbox" style="display:none">
+      <div class="chathead"><span id="pcstate">Checking your PC…</span><button class="btn small" id="unpair">Unpair</button></div>
+      <div id="msgs"></div>
+    </div>
+  </section>
+
   <!-- AGENT -->
   <section class="page" id="p-agent">
     <div class="card"><div class="cap"><span>Paper trading agent</span><span class="chip s">no real money</span></div>
@@ -128,9 +158,11 @@ nav.tabs button.on{color:var(--acc-a)}nav.tabs svg{width:24px;height:24px}
       <div id="memes"></div></div>
   </section>
 </main>
+<form id="composer"><textarea id="chatin" rows="1" placeholder="Message the agent" enterkeyhint="send"></textarea><button type="submit" aria-label="Send">↑</button></form>
 <nav class="tabs" id="tabs">
   <button data-p="desk" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/></svg>Desk</button>
   <button data-p="ideas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>Ideas</button>
+  <button data-p="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5h16v10H9l-4.5 3.5V15.5H4z" stroke-linejoin="round"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01" stroke-width="2.6" stroke-linecap="round"/></svg>Chat</button>
   <button data-p="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Agent</button>
   <button data-p="memes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Memes</button>
 </nav>
@@ -552,7 +584,7 @@ function paint(){
   const left = Math.max(0, Math.ceil((nextScanAt - now) / 1000));
   $("status").innerHTML = busy ? `<b>${esc(status)}</b>` : lastScan ? `Next scan in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}<br>${Object.keys(snaps).length} coins live` : "Starting";
   if(page === "desk") paintDesk(syms, opens);
-  else if(page === "ideas") paintIdeas(); else if(page === "agent") paintAgent(opens); else paintMemes();
+  else if(page === "ideas") paintIdeas(); else if(page === "agent") paintAgent(opens); else if(page === "chat") renderChat(); else paintMemes();
 }
 function paintDesk(syms, opens){
   const a = A(), tot = realized() + unrealized(), wins = a.closed.filter(t => t.pnl > 0).length;
@@ -650,8 +682,109 @@ function paintMemes(){
     || `<p class="empty">${busy ? "Scanning…" : "No meme prices yet."}</p>`;
 }
 
+// ---------------- chat with the agent: answered by Claude on the owner's PC ----------------
+// Same scheme as app/phonelink.py: keys and relay topics come from the pairing code; each message is gzipped,
+// XORed with an HMAC-SHA256 key stream and tagged with HMAC-SHA256, so the relay (ntfy.sh) only sees scrambled text.
+const RELAY = "https://ntfy.sh", ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", te = new TextEncoder();
+if(!Array.isArray(D.chat)) D.chat = [];
+let LK = null, es = null, pending = {}, pcSeen = 0, pingAt = 0;
+const normCode = c => [...String(c).toUpperCase()].filter(x => ALPHA.includes(x)).join("");
+const hkey = raw => crypto.subtle.importKey("raw", raw, {name: "HMAC", hash: "SHA-256"}, false, ["sign"]);
+const hsign = async (k, d) => new Uint8Array(await crypto.subtle.sign("HMAC", k, d));
+const hex = b => [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+const b64 = u => { let s = ""; for(let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function linkKeys(code){ const root = await hkey(new Uint8Array(await crypto.subtle.digest("SHA-256", te.encode("trq-link|" + normCode(code))))), h = l => hsign(root, te.encode(l));
+  return {enc: await hkey(await h("enc")), mac: await hkey(await h("mac")), up: "trq" + hex(await h("up")).slice(0, 24), down: "trq" + hex(await h("down")).slice(0, 24)}; }
+async function kstream(k, nonce, n){ const out = new Uint8Array(Math.max(32, Math.ceil(n / 32) * 32)); for(let i = 0; i * 32 < n; i++){ const b = new Uint8Array(20); b.set(nonce); new DataView(b.buffer).setUint32(16, i); out.set(await hsign(k.enc, b), i * 32); } return out; }
+async function gz(u, on){ const st = new Blob([u]).stream().pipeThrough(on ? new CompressionStream("gzip") : new DecompressionStream("gzip")); return new Uint8Array(await new Response(st).arrayBuffer()); }
+async function seal(k, obj){ const plain = await gz(te.encode(JSON.stringify(obj)), true), nonce = crypto.getRandomValues(new Uint8Array(16)), ks = await kstream(k, nonce, plain.length);
+  const body = new Uint8Array(16 + plain.length); body.set(nonce); for(let i = 0; i < plain.length; i++) body[16 + i] = plain[i] ^ ks[i];
+  const all = new Uint8Array(body.length + 32); all.set(body); all.set(await hsign(k.mac, body), body.length); return b64(all); }
+async function unseal(k, text){ const raw = unb64(text); if(raw.length < 49) throw new Error("short");
+  const body = raw.subarray(0, raw.length - 32), tag = raw.subarray(raw.length - 32), want = await hsign(k.mac, body); if(want.some((x, i) => x !== tag[i])) throw new Error("bad tag");
+  const ct = body.subarray(16), ks = await kstream(k, body.subarray(0, 16), ct.length), pl = new Uint8Array(ct.length); for(let i = 0; i < ct.length; i++) pl[i] = ct[i] ^ ks[i];
+  return JSON.parse(new TextDecoder().decode(await gz(pl, false))); }
+// what the agent sees: a compact snapshot of this phone's app (smaller levels when the message would be too big)
+function chatState(lv){
+  const a = A(), r2 = v => Math.round(v * 100) / 100, wins = a.closed.filter(t => t.pnl > 0).length;
+  const st = {app_time: new Date().toLocaleString(), balance: r2(equity()), started_with: a.start, total_pl: r2(realized() + unrealized()), today_pl: r2(lossToday()),
+    settings: {agent_on: a.on, proven_setups_only: a.proven, trades_from: D.market, risk_pct: a.risk_pct, max_open_trades: a.max_pos},
+    open_trades: a.open.map(p => ({coin: p.symbol, side: p.direction, setup: STRAT[p.strategy], entry: fmtP(p.entry), stop: fmtP(p.stop), target: fmtP(p.target), now: priceOf(p.symbol) == null ? null : fmtP(priceOf(p.symbol)), pl: r2(uplOf(p)), opened: hhmm(p.opened_at), closes_by: hhmm(p.until)})),
+    closed_trades: {count: a.closed.length, won: wins, recent: a.closed.slice(0, lv ? 4 : 8).map(t => ({coin: t.symbol, side: t.direction, pl: r2(t.pnl), exit: t.why, at: hhmm(t.closed_at)}))},
+    open_ideas: [...D.ideas].sort((x, y) => y.confidence - x.confidence).slice(0, lv ? 5 : 8).map(i => Object.assign({coin: i.symbol, side: i.direction, setup: STRAT[i.strategy], confidence: i.confidence}, lv ? {} : {why: i.why.slice(0, 140)})),
+    coins_scanned: Object.keys(snaps).length, last_scan: lastScan ? hhmm(lastScan) : null,
+    movers_1h: Object.values(snaps).sort((x, y) => Math.abs(y.chg_1h) - Math.abs(x.chg_1h)).slice(0, 6).map(s => ({coin: s.symbol, chg_1h: r2(s.chg_1h), chg_day: r2(s.chg_day)}))};
+  if(lv < 2) st.learned = [...new Set(D.graded.map(x => x.key))].map(k => [k, record(k)]).sort((x, y) => y[1].n - x[1].n).slice(0, 8).map(([k, r]) => { const [sg, mk, dir] = k.split("|"); return {setup: STRAT[sg], market: mk, side: dir, graded: r.n, won_pct: Math.round(r.w / r.n * 100), avg_r: r2(r.avg)}; });
+  const s = snaps[deskFocus]; if(s) st.on_desk = {coin: s.symbol, price: fmtP(s.price), chg_1h: r2(s.chg_1h), chg_day: r2(s.chg_day), rsi: r2(s.rsi), trend: s.trend};
+  if(lv < 2) st.recent_activity = D.log.slice(0, lv ? 4 : 8).map(e => `${hhmm(e.t)} ${e.kind} ${e.symbol} ${e.text}`.slice(0, 120));
+  return st;
+}
+async function sendChat(text){
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), hist = D.chat.filter(m => m.who === "me" || m.who === "ag").slice(-10).map(m => ({who: m.who, text: m.text.slice(0, 500)}));
+  D.chat.push({who: "me", text, t: Date.now()}); pending[id] = {at: Date.now(), state: "sending"}; save(); renderChat();
+  try{ let body;
+    for(let lv = 0; lv < 3; lv++){ body = await seal(LK, {kind: "chat", id, text, history: lv < 2 ? hist : hist.slice(-4), state: chatState(lv)}); if(body.length <= 3900) break; }
+    const r = await fetch(`${RELAY}/${LK.up}`, {method: "POST", body}); if(!r.ok) throw new Error(r.status);
+    if(pending[id] && pending[id].state === "sending") pending[id].state = "sent";
+  }catch(e){ delete pending[id]; D.chat.push({who: "err", text: "Couldn't send that. Check your connection and try again.", t: Date.now()}); save(); }
+  renderChat();
+}
+function applyActions(list){
+  const a = A(), done = [], px = s => priceOf(s);
+  (Array.isArray(list) ? list : []).slice(0, 8).forEach(x => { const sym = String(x.symbol || "").toUpperCase().replace(/[-_/]?(USDT|USD)$/, ""), v = String(x.value || "");
+    if(x.type === "close_trade"){ const p = a.open.find(p => p.symbol === sym); if(p && px(sym) != null){ closePos(p, px(sym), "MANUAL"); done.push("Closed " + sym); } }
+    else if(x.type === "close_all"){ const n = a.open.length; [...a.open].forEach(p => px(p.symbol) != null && closePos(p, px(p.symbol), "MANUAL")); if(n) done.push(`Closed ${n} trade${n > 1 ? "s" : ""}`); }
+    else if(x.type === "agent_on" || x.type === "agent_off"){ a.on = x.type === "agent_on"; done.push("Agent " + (a.on ? "on" : "off")); }
+    else if(x.type === "proven_on" || x.type === "proven_off"){ a.proven = x.type === "proven_on"; done.push("Proven setups only " + (a.proven ? "on" : "off")); }
+    else if(x.type === "set_risk" && ["0.25", "0.5", "1"].includes(v)){ a.risk_pct = +v; done.push(`Risk ${v}% per trade`); }
+    else if(x.type === "set_max" && ["3", "5", "10"].includes(v)){ a.max_pos = +v; done.push(`Up to ${v} open trades`); }
+    else if(x.type === "set_market" && ["all", "memes"].includes(v)){ D.market = v; done.push(v === "memes" ? "Meme coins only" : "All coins"); }
+    else if(x.type === "watch" && snaps[sym]){ deskPin = sym; deskPinAt = Date.now(); done.push(sym + " is on the Desk"); }
+    else if(x.type === "scan_now"){ nextScanAt = 0; done.push("Scanning now"); } });
+  save(); return done;
+}
+function listen(){
+  if(!LK || es || document.hidden) return;
+  es = new EventSource(`${RELAY}/${LK.down}/sse?since=${D.linkSince || "10m"}`);
+  es.onmessage = async e => { let ev; try{ ev = JSON.parse(e.data); }catch(x){ return; } if(ev.event && ev.event !== "message") return; if(ev.id) D.linkSince = ev.id;
+    let m; try{ m = await unseal(LK, ev.message || ""); }catch(x){ return; }
+    pcSeen = Date.now();
+    if(m.kind === "working" && pending[m.to]) pending[m.to].state = "working";
+    else if(m.kind === "reply" || m.kind === "error"){ if(D.chat.some(c => c.to === m.to)) return; delete pending[m.to];
+      D.chat.push({who: m.kind === "reply" ? "ag" : "err", text: m.text || "(no reply)", t: Date.now(), to: m.to});
+      const done = m.kind === "reply" ? applyActions(m.actions) : []; if(done.length) D.chat.push({who: "sys", text: "Done: " + done.join(" · "), t: Date.now()});
+      D.chat = D.chat.slice(-150); save(); }
+    renderChat(); };
+}
+function unlisten(){ if(es){ es.close(); es = null; } }
+async function ping(){ if(!LK || Date.now() - pingAt < 45000) return; pingAt = Date.now(); try{ await fetch(`${RELAY}/${LK.up}`, {method: "POST", body: await seal(LK, {kind: "ping", id: "p" + Date.now()})}); }catch(e){} }
+const fmtMsg = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+function renderChat(){
+  const paired = !!LK; $("pair").style.display = paired ? "none" : "block"; $("chatbox").style.display = paired ? "block" : "none";
+  $("composer").style.display = paired && page === "chat" ? "flex" : "none";
+  if(!paired) return;
+  const now = Date.now(), w = Object.values(pending)[0];
+  const online = now - pcSeen < 150000, silent = !online && pingAt && now - pingAt > 12000;
+  $("pcstate").innerHTML = `<i class="${online ? "on" : ""}"></i>` + (online ? "Your PC is online · Claude answers there" : silent ? "Your PC isn't answering. It needs to be on, with tRq Markets open and Phone link on." : "Checking your PC…");
+  const typing = !w ? "" : w.state === "working" ? `<div class="b ag typing"><span></span><span></span><span></span></div>`
+    : `<div class="b sys">${w.state === "sending" ? "Sending…" : now - w.at > 20000 ? "Sent, but your PC hasn't picked it up yet. It needs to be on, with tRq Markets open and Phone link on." : "Sent to your PC…"}</div>`;
+  const html = (D.chat.length ? "" : `<div class="b sys">Ask the agent anything: how it's doing, why it took a trade, what's moving. It can also close trades or change settings when you ask.</div>`)
+    + D.chat.map(m => `<div class="b ${m.who}">${fmtMsg(m.text)}</div>`).join("") + typing;
+  const box = $("msgs"); if(box._h !== html){ box.innerHTML = html; box._h = html; if(page === "chat") requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight)); }
+}
+$("pairbtn").onclick = async () => { const c = normCode($("paircode").value);
+  if(c.length !== 16){ $("pairmsg").textContent = "The code has 16 letters and numbers, like ABCD-EFGH-JKMN-PQRS."; return; }
+  if(!window.crypto || !crypto.subtle || !window.CompressionStream){ $("pairmsg").textContent = "This phone's browser is too old for the chat (it needs iOS 16.4 or later)."; return; }
+  D.pair = c; D.linkSince = ""; save(); LK = await linkKeys(c); pingAt = 0; pcSeen = 0; $("paircode").value = ""; listen(); ping(); renderChat(); };
+$("unpair").onclick = () => { if(!confirm("Unpair this phone? You'll need the code again to chat.")) return; unlisten(); LK = null; D.pair = ""; pending = {}; save(); renderChat(); };
+$("composer").addEventListener("submit", e => { e.preventDefault(); const t = $("chatin").value.trim(); if(!t || !LK) return; $("chatin").value = ""; $("chatin").style.height = ""; sendChat(t); });
+$("chatin").addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); $("composer").requestSubmit(); } });
+$("chatin").addEventListener("input", e => { const t = e.target; t.style.height = "auto"; t.style.height = Math.min(110, t.scrollHeight) + "px"; });
+if(D.pair && window.crypto && crypto.subtle) linkKeys(D.pair).then(k => { LK = k; listen(); renderChat(); });
+
 // ---------------- controls ----------------
-function go(p){ page = p; document.querySelectorAll(".page").forEach(el => el.classList.toggle("on", el.id === "p-" + p)); [...$("tabs").children].forEach(b => b.classList.toggle("on", b.dataset.p === p)); window.scrollTo(0, 0); paint(); }
+function go(p){ page = p; document.querySelectorAll(".page").forEach(el => el.classList.toggle("on", el.id === "p-" + p)); [...$("tabs").children].forEach(b => b.classList.toggle("on", b.dataset.p === p)); window.scrollTo(0, 0); paint(); renderChat(); if(p === "chat"){ listen(); ping(); } }
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if(b) go(b.dataset.p); });
 const watch = sym => { deskPin = sym; deskPinAt = Date.now(); go("desk"); };
 $("memes").addEventListener("click", e => { const r = e.target.closest("[data-sym]"); if(r) watch(r.dataset.sym); });
@@ -663,7 +796,7 @@ const seg = (id, fn) => $(id).addEventListener("click", e => { const b = e.targe
 seg("s-market", v => D.market = v); seg("s-risk", v => A().risk_pct = +v); seg("s-max", v => A().max_pos = +v);
 $("s-wake").onclick = async () => { try{ if(wake){ await wake.release(); wake = null; } else if(navigator.wakeLock){ wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; paint(); }); } else alert("This phone doesn't let web apps keep the screen on."); }catch(e){ wake = null; } paint(); };
 $("reset").onclick = () => { if(!confirm("Reset the paper account to $10,000 and clear its trades?")) return; const a = A(); a.open = []; a.closed = []; D.counts.taken = 0; logE("SKIP", "", "Paper account reset to $10,000"); save(); paint(); };
-document.addEventListener("visibilitychange", () => { if(!document.hidden){ if(Date.now() >= nextScanAt) scan(); else ticks(); } });
+document.addEventListener("visibilitychange", () => { if(document.hidden) unlisten(); else listen(); if(!document.hidden){ if(Date.now() >= nextScanAt) scan(); else ticks(); } });
 setInterval(() => { if(!document.hidden && !busy && Date.now() >= nextScanAt) scan(); paint(); }, 1000);
 setInterval(ticks, 4000);
 if("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
