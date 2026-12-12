@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="tRq Markets">
+<meta name="theme-color" content="#0d0c0b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>tRq Markets</title>
+<style>
+:root{--bg:#0d0c0b;--card:#161412;--inset:#201d1a;--line:rgba(255,255,255,.07);--text:#f3efe8;--dim:#a8a197;--faint:#6f6a62;--acc-a:#f2c35a;--acc-soft:rgba(242,195,90,.13);--acc-line:rgba(242,195,90,.45);--ok:#5fd08f;--bad:#ff7b8f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{padding-top:env(safe-area-inset-top)}
+main{padding:8px 14px calc(86px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit}
+.page{display:none}.page.on{display:block;animation:pg .35s ease}
+@keyframes pg{from{opacity:0;transform:translateY(8px)}}
+.up{color:var(--ok)}.down{color:var(--bad)}.faint{color:var(--faint)}.dim{color:var(--dim)}.acc{color:var(--acc-a)}
+.top{display:flex;justify-content:space-between;align-items:center;margin:6px 2px 12px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;letter-spacing:.01em}.brand img{width:30px;height:30px;border-radius:8px}
+.stat{font-size:11.5px;color:var(--dim);text-align:right;line-height:1.35}.stat b{color:var(--acc-a);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px}
+.cap{font-size:10.5px;font-weight:600;letter-spacing:.12em;color:var(--faint);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bal{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.bal h1{margin:4px 0 2px;font-size:32px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.bal .sub{font-size:12.5px;color:var(--dim)}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.counts div{background:var(--inset);border-radius:14px;padding:9px 10px}.counts small{display:block;font-size:10px;color:var(--faint);letter-spacing:.08em;text-transform:uppercase}.counts b{font-size:17px;font-variant-numeric:tabular-nums}
+.ring{position:relative;height:430px;margin:0 -8px;cursor:pointer;touch-action:manipulation}
+.ring canvas{position:absolute;inset:0;width:100%;height:100%}
+#dk-corebox{display:none}
+.dk-node{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;padding:4px 9px 4px 6px;border-radius:99px;border:1px solid transparent;background:none;font-size:10.5px;font-weight:600;letter-spacing:.04em;color:#d6cfc4;white-space:nowrap;transition:background .3s,border-color .3s,color .3s,scale .3s;animation:dknode .5s cubic-bezier(.2,.9,.3,1.3);cursor:pointer}
+@keyframes dknode{from{opacity:0;scale:.5}}
+.dk-node i{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+.dk-node i.up{background:var(--acc-a);box-shadow:0 0 12px var(--acc-a)}.dk-node i.down{background:transparent;border:1.5px solid var(--acc-line)}.dk-node i.idea{background:var(--acc-a);box-shadow:0 0 10px var(--acc-a)}
+.dk-node span{display:flex;flex-direction:column;text-align:left;line-height:1.15}.dk-node small{font-size:9px;font-weight:600}
+.dk-node.on{color:var(--text);background:var(--acc-soft);border-color:var(--acc-line);scale:1.08}
+.ring .up{color:var(--acc-a)!important}.ring .down{color:var(--dim)!important}
+.focus{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.focus h2{margin:2px 0 0;font-size:22px}.focus .px{font-size:20px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 14px;margin-top:10px}.kv div{display:flex;justify-content:space-between;font-size:12.5px}.kv span{color:var(--faint)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--dim);margin-top:9px;line-height:1.45}
+.chart{width:100%;height:210px;display:block;margin-top:8px}
+.log div{display:grid;grid-template-columns:40px 58px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:12px}
+.log div:first-child{border-top:0}.log span{color:var(--faint);font-variant-numeric:tabular-nums}.log em{font-style:normal;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log .new{animation:slide .5s ease}@keyframes slide{from{opacity:0;transform:translateX(-14px)}}
+.k-BUY,.k-TARGET,.k-WON{color:var(--ok)}.k-SHORT,.k-STOP,.k-LOST{color:var(--bad)}.k-IDEA{color:var(--acc-a)}.k-SKIP,.k-TIME,.k-EXPIRED,.k-CLOSE,.k-MANUAL{color:var(--faint)}
+.icard{background:var(--inset);border-radius:16px;padding:12px;margin-top:10px}
+.icard .h{display:flex;justify-content:space-between;align-items:center}.icard .h b{font-size:16px}
+.chip{display:inline-block;border-radius:99px;background:var(--acc-soft);color:var(--acc-a);padding:1px 8px 2px;font-size:10.5px;font-weight:600;white-space:nowrap}
+.chip.s{background:rgba(255,255,255,.07);color:var(--dim)}
+.conf{font-size:20px;font-weight:700;color:var(--acc-a)}
+.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px;font-size:11.5px}.lv small{display:block;color:var(--faint);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase}.lv b{font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:var(--faint);font-weight:600;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:6px 4px}td{padding:8px 4px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}td:last-child,th:last-child{text-align:right}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.tiles div{background:var(--inset);border-radius:14px;padding:10px}.tiles small{display:block;font-size:10px;color:var(--faint);letter-spacing:.08em;text-transform:uppercase}.tiles b{font-size:18px;font-variant-numeric:tabular-nums}.tiles div>span{display:block;font-size:11px;color:var(--faint)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}.row p{margin:2px 0 0;font-size:11.5px;color:var(--faint);line-height:1.4}
+.sw{position:relative;width:50px;height:30px;flex:none;border-radius:99px;background:#3a3631;border:0;transition:background .25s}.sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.3,1.3,.5,1)}.sw.on{background:var(--acc-a)}.sw.on::after{transform:translateX(20px)}
+.seg{display:flex;background:var(--inset);border-radius:11px;padding:3px;flex:none}.seg button{border:0;background:none;padding:6px 11px;border-radius:9px;font-size:12px;font-weight:600;color:var(--dim)}.seg button.on{background:var(--acc-soft);color:var(--acc-a)}
+.btn{border:1px solid var(--line);background:var(--inset);border-radius:12px;padding:9px 14px;font-weight:600;font-size:13px}.btn.small{padding:5px 10px;font-size:11.5px;border-radius:9px}.btn.warn{color:var(--bad)}
+.pos{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:11px 0;border-top:1px solid var(--line)}.pos:first-of-type{border-top:0}.pos b{font-size:14px}.pos small{color:var(--faint);font-size:11.5px}
+.meme{display:grid;grid-template-columns:1fr 74px 70px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.meme:first-of-type{border-top:0}.meme b{font-size:14px}.meme small{display:block;color:var(--faint);font-size:11px}.meme svg{width:74px;height:28px}.meme .r{text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px}
+.empty{color:var(--faint);font-size:12.5px;line-height:1.5;padding:6px 0}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:rgba(16,14,12,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:6px 6px calc(4px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;background:none;border:0;color:var(--faint);font-size:10.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0}
+nav.tabs button.on{color:var(--acc-a)}nav.tabs svg{width:24px;height:24px}
+.offline{display:none;background:rgba(255,123,143,.12);color:var(--bad);border-radius:12px;padding:8px 12px;font-size:12px;margin-bottom:10px}
+</style></head>
+<body>
+<main>
+  <div class="top"><div class="brand"><img src="icon-192.png" alt="">tRq Markets</div><div class="stat" id="status">Starting</div></div>
+  <div class="offline" id="offline">Can't reach the price feed. Check your connection; it retries on its own.</div>
+
+  <!-- DESK -->
+  <section class="page on" id="p-desk">
+    <div class="card">
+      <div class="cap"><span>Paper balance</span><span id="agentstate"></span></div>
+      <div class="bal"><div><h1 id="bal">$0.00</h1><div class="sub" id="balsub"></div></div></div>
+      <div class="counts"><div><small>Scanned</small><b id="c1">0</b></div><div><small>Not taken</small><b id="c2">0</b></div><div><small>Trades</small><b id="c3">0</b></div></div>
+    </div>
+    <div class="card" style="padding:10px 8px 6px">
+      <div class="cap" style="padding:2px 8px 0"><span id="ringcap">Signal ring</span><span>tap to change</span></div>
+      <div class="ring" id="dk-ring"><canvas id="dk-ringc"></canvas><div id="dk-nodes"></div><div id="dk-corebox"></div></div>
+    </div>
+    <div class="card">
+      <div class="focus"><div><div class="cap"><span id="fcap">Watching</span></div><h2 id="fsym">-</h2></div><div><div class="px" id="fpx">-</div><div class="stat" id="fchg"></div></div></div>
+      <div class="kv" id="fkv"></div>
+      <div class="note" id="fnote"></div>
+      <canvas class="chart" id="chart"></canvas>
+    </div>
+    <div class="card"><div class="cap"><span>Activity</span><span id="logtime"></span></div><div class="log" id="log" style="margin-top:6px"></div></div>
+  </section>
+
+  <!-- IDEAS -->
+  <section class="page" id="p-ideas">
+    <div class="card"><div class="cap"><span>Open ideas</span><span id="ideacount"></span></div><div id="ideas"></div></div>
+    <div class="card"><div class="cap"><span>What it has learned</span></div>
+      <p class="note">Every idea is graded when it hits its target or stop or runs out of time, and setups that keep working get a higher confidence.</p>
+      <table id="learn"></table></div>
+    <div class="card"><div class="cap"><span>Recently graded</span></div><table id="graded"></table></div>
+  </section>
+
+  <!-- AGENT -->
+  <section class="page" id="p-agent">
+    <div class="card"><div class="cap"><span>Paper trading agent</span><span class="chip s">no real money</span></div>
+      <div class="tiles" id="atiles"></div></div>
+    <div class="card"><div class="cap"><span>Settings</span></div>
+      <div class="row" style="margin-top:4px"><div><b>Agent on</b><p>Takes the best new ideas at each scan with paper money. It never places real orders.</p></div><button class="sw" id="s-on"></button></div>
+      <div class="row"><div><b>Proven setups only</b><p id="provennote"></p></div><button class="sw" id="s-proven"></button></div>
+      <div class="row"><div><b>Ideas and trades from</b><p>The scan always covers every coin.</p></div><div class="seg" id="s-market"><button data-v="all">All coins</button><button data-v="memes">Memes</button></div></div>
+      <div class="row"><div><b>Risk per trade</b><p>Share of the balance lost if a stop is hit.</p></div><div class="seg" id="s-risk"><button data-v="0.25">0.25%</button><button data-v="0.5">0.5%</button><button data-v="1">1%</button></div></div>
+      <div class="row"><div><b>Most open trades</b></div><div class="seg" id="s-max"><button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button></div></div>
+      <div class="row"><div><b>Keep screen on</b><p>The phone only scans and trades while the app is open on screen.</p></div><button class="sw" id="s-wake"></button></div>
+      <div class="row"><div><b>Start over</b><p>Back to $10,000 and no trades. Ideas and what it learned stay.</p></div><button class="btn small warn" id="reset">Reset</button></div>
+    </div>
+    <div class="card"><div class="cap"><span>Open trades</span><span id="opencount"></span></div><div id="open"></div></div>
+    <div class="card"><div class="cap"><span>Closed trades</span><span id="closedcount"></span></div><div id="closed"></div></div>
+  </section>
+
+  <!-- MEMES -->
+  <section class="page" id="p-memes">
+    <div class="card"><div class="cap"><span>Meme coins</span><span>last hour</span></div>
+      <p class="note">Sorted by the last hour's move. Tap one to watch it on the Desk. This is data, not a recommendation.</p>
+      <div id="memes"></div></div>
+  </section>
+</main>
+<nav class="tabs" id="tabs">
+  <button data-p="desk" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/></svg>Desk</button>
+  <button data-p="ideas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>Ideas</button>
+  <button data-p="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Agent</button>
+  <button data-p="memes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Memes</button>
+</nav>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const usd2 = v => (v < 0 ? "-" : "") + "$" + Math.abs(v).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const sgn = v => (v > .005 ? "+" : v < -.005 ? "-" : "") + usd2(Math.abs(v));
+const pct = v => (v > 0 ? "+" : "") + v.toFixed(2) + "%";
+const cls = v => v > .005 ? "up" : v < -.005 ? "down" : "faint";
+const accent = () => "242,195,90";
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+const hhmm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+function fit(cv){ const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1, w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height || cv.height));
+  if(cv.width !== w * d || cv.height !== h * d){ cv.width = w * d; cv.height = h * d; } const g = cv.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h]; }
+function tween(el, to, fmt){ if(el._to === to) return; const from = el._v == null ? to : el._v, t0 = performance.now(); el._to = to;
+  const step = now => { const p = Math.min(1, (now - t0) / 700), e = 1 - Math.pow(1 - p, 3); el._v = from + (to - from) * e; el.textContent = fmt(el._v); if(p < 1 && el._to === to) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+
+// ---------------- markets ----------------
+// Prices come straight from Gate.io's public market data (no account or key): 5-minute candles in USDT, treated as dollars.
+const GATE = "https://api.gateio.ws/api/v4";
+const COINS = "BTC ETH SOL XRP DOGE BNB ADA LINK AVAX DOT LTC BCH TRX NEAR ATOM UNI ICP ETC XLM HBAR FIL APT ARB OP SUI INJ RENDER AAVE ALGO VET SEI STX GRT SAND MANA CRV LDO RUNE FET PENGU JUP ENA ONDO KAS TAO THETA EGLD FLOW GALA AXS CHZ SNX DYDX ZEC DASH SHIB PEPE BONK WIF FLOKI TRUMP FARTCOIN POPCAT BRETT TURBO MEME PNUT BOME SPX PEOPLE DEGEN NOT MYRO".split(" ");
+const MEMES = new Set("DOGE SHIB PEPE BONK WIF FLOKI PENGU TRUMP FARTCOIN POPCAT BRETT TURBO MEME PNUT BOME SPX PEOPLE DEGEN NOT MYRO".split(" "));
+const STRAT = {trend_pullback: "Trend pullback", breakout: "Breakout", mean_reversion: "Mean reversion", momentum: "Momentum", breakdown: "Breakdown", slope_projection: "Slope projection", early_attention: "Early attention", quick_snapback: "Quick snap-back"};
+const mclass = s => MEMES.has(s) ? "meme" : "crypto";
+const COST = s => MEMES.has(s) ? .002 : .001;  // round trip, as in the PC backtest
+// Setups that passed the PC backtest (beat costs and random entries on unseen days). Only stock and forex shorts did;
+// no crypto or meme setup passed, so this list is empty on the phone.
+const PROVEN = {};
+const SCAN_EVERY = 120000, MIN_SCORE = 55;
+
+// ---------------- saved state ----------------
+const KEY = "trq_phone_v1";
+const fresh = () => ({ideas: [], graded: [], log: [], counts: {scanned: 0, blocked: 0, taken: 0}, market: "all",
+  agent: {on: true, proven: true, start: 10000, risk_pct: .5, max_pos: 10, daily_loss_pct: 3, open: [], closed: []}});
+let D; try{ D = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || "{}")); }catch(e){ D = fresh(); }
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){} };
+
+let bars = {}, snaps = {}, busy = false, status = "", nextScanAt = 0, lastScan = 0, feedDown = false, page = "desk", wake = null;
+
+// ---------------- readings (a port of the PC engine) ----------------
+function ewm(arr, n){ const a = 1 / n, out = []; let y = null; for(const x of arr){ if(x == null){ out.push(y); continue; } y = y == null ? x : y + a * (x - y); out.push(y); } return out; }
+function rsiOf(c){ const up = [null], dn = [null]; for(let i = 1; i < c.length; i++){ const d = c[i] - c[i - 1]; up.push(Math.max(0, d)); dn.push(Math.max(0, -d)); }
+  const u = ewm(up, 14), d = ewm(dn, 14), k = c.length - 1; return 100 - 100 / (1 + u[k] / (d[k] || 1e-12)); }
+function atrOf(b){ const tr = b.map((x, i) => i ? Math.max(x.h - x.l, Math.abs(x.h - b[i - 1].c), Math.abs(x.l - b[i - 1].c)) : x.h - x.l); return ewm(tr, 14)[tr.length - 1]; }
+function theil(v){ const s = []; for(let i = 0; i < v.length; i++) for(let j = i + 1; j < v.length; j++) s.push((v[j] - v[i]) / (j - i)); s.sort((a, b) => a - b);
+  if(!s.length) return [0, 0]; const m = s.length >> 1, beta = s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; if(!beta) return [0, 0]; return [beta, s.filter(x => x * beta > 0).length / s.length]; }
+const dayKey = t => { const d = new Date(t); return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); };
+const slotOf = t => { const d = new Date(t); return d.getHours() * 60 + d.getMinutes(); };
+function snapshot(sym, b){
+  const c = b.map(x => x.c), n = c.length, last = c[n - 1], lb = b[n - 1], age = (Date.now() - lb.t) / 60000;
+  const sma = k => mean(c.slice(-k)), sma20 = sma(20), sma50 = sma(50), sma200 = n >= 200 ? sma(200) : null, A = atrOf(b);
+  const vol = b.map(x => x.v), vavg = mean(vol.slice(-20)), dk = dayKey(lb.t), today = b.filter(x => dayKey(x.t) === dk), before = b.filter(x => dayKey(x.t) < dk);
+  const dayRef = before.length ? before[before.length - 1].c : today[0].o, tv = today.reduce((s, x) => s + x.v, 0);
+  const chg = k => n > k ? (last / c[n - 1 - k] - 1) * 100 : 0;
+  const s = {symbol: sym, price: last, live: age >= -5 && age <= 20, chg_5m: chg(1), chg_1h: chg(12), chg_day: (last / dayRef - 1) * 100,
+    rsi: rsiOf(c), atr: A, atr_pct: A / last * 100, sma20, sma50, sma200, vwap: tv > 0 ? today.reduce((s, x) => s + (x.h + x.l + x.c) / 3 * x.v, 0) / tv : null,
+    stretch_atr: A > 0 ? (last - mean(c.slice(-20))) / A : 0, high_20: Math.max(...b.slice(-21, -1).map(x => x.h)), low_20: Math.min(...b.slice(-21, -1).map(x => x.l)),
+    vol_ratio: vavg > 0 ? vol[n - 1] / vavg : null, spark: c.slice(-60)};
+  // attention: the last 30 minutes' volume against the same 30 minutes of the clock on the earlier days
+  let surge = null;
+  if(n > 12){ const recent = vol.slice(-6).reduce((a, x) => a + x, 0), slots = new Set(b.slice(-6).map(x => slotOf(x.t))), days = {};
+    before.forEach(x => { if(slots.has(slotOf(x.t))){ const k = dayKey(x.t); days[k] = (days[k] || 0) + x.v; } });
+    const dv = Object.values(days).filter(v => v > 0); if(dv.length >= 2 && recent > 0) surge = recent / mean(dv); }
+  s.vol_surge = surge; s.move_30m_atr = A > 0 && n > 7 ? (last - c[n - 7]) / A : 0;
+  [s.slope, s.slope_agree] = theil(c.slice(-12));
+  const above = sma200 == null || last > sma200;
+  s.trend = last > sma50 && sma20 > sma50 && above ? "up" : last < sma50 && sma20 < sma50 && !above ? "down" : "sideways";
+  return s;
+}
+function setups(s){
+  const out = [], p = s.price, A = s.atr, f2 = v => v.toFixed(2); if(!s.live || !(A > 0)) return out;
+  const add = (strategy, direction, score, why, stop_atr = 2, rr = 1.8, horizon = 120) => { const sg = direction === "long" ? 1 : -1, dist = Math.max(stop_atr * A, p * .0015);
+    out.push({symbol: s.symbol, strategy, direction, score: Math.max(0, Math.min(100, score)), why, entry: p, stop: p - sg * dist, target: p + sg * dist * rr, horizon_min: horizon}); };
+  const move = (s.slope || 0) * 6, agree = s.slope_agree || 0;
+  if(Math.abs(move) >= 1.5 * A && agree >= .8){ const up = move > 0;
+    add("slope_projection", up ? "long" : "short", 50 + Math.min(20, (Math.abs(move) / A - 1.5) * 15) + (agree - .8) * 40,
+      `Steady ${up ? "rise" : "fall"} over the last hour (${Math.round(agree * 100)}% of bar pairs agree); extended 30 minutes it projects ${fmtP(p + move)}`, 1.5, 1.5, 60); }
+  const surge = s.vol_surge, mv = s.move_30m_atr || 0;
+  if(surge && surge >= 3 && Math.abs(mv) >= .3 && Math.abs(mv) <= 2)
+    add("early_attention", mv > 0 ? "long" : "short", 55 + Math.min(20, (surge - 3) * 4), `Volume in the last 30 minutes is ${f2(surge)}x what this time of day usually sees, and price has only moved ${f2(Math.abs(mv))} ATR ${mv > 0 ? "up" : "down"} so far`, 2, 2, 120);
+  const st = s.stretch_atr || 0;
+  if(Math.abs(st) >= 3) add("quick_snapback", st > 0 ? "short" : "long", 50 + Math.min(20, (Math.abs(st) - 3) * 8), `Price is ${f2(Math.abs(st))} ATR ${st > 0 ? "above" : "below"} its 100-minute average: a short trade back toward it`, 1.2, 1, 30);
+  const near20 = Math.abs(p - s.sma20) <= A, r = s.rsi.toFixed(1), vr = s.vol_ratio || 1;
+  if(s.trend === "up" && s.rsi < 45 && near20 && (s.vwap == null || p >= s.vwap)) add("trend_pullback", "long", 60 + (45 - s.rsi) * .8, `Intraday uptrend pulling back to the 20-bar average, RSI ${r}, holding above VWAP`, 2, 1.8, 150);
+  if(s.trend === "down" && s.rsi > 55 && near20 && (s.vwap == null || p <= s.vwap)) add("trend_pullback", "short", 60 + (s.rsi - 55) * .8, `Intraday downtrend bouncing to the 20-bar average, RSI ${r}, capped below VWAP`, 2, 1.8, 150);
+  if(p > s.high_20 && s.trend !== "down") add("breakout", "long", 55 + Math.min(25, (vr - 1) * 15), `Broke the high of the last 100 minutes (${fmtP(s.high_20)}) on ${f2(vr)}x average volume`);
+  if(s.rsi < 25 && s.trend !== "down") add("mean_reversion", "long", 50 + (25 - s.rsi) * 1.5, `Oversold on 5-minute bars (RSI ${r}) without a confirmed downtrend`, 2, 1.5, 90);
+  if(s.rsi > 75 && s.trend !== "up") add("mean_reversion", "short", 50 + (s.rsi - 75) * 1.5, `Overbought on 5-minute bars (RSI ${r}) without a confirmed uptrend`, 2, 1.5, 90);
+  if(s.trend === "up" && s.chg_1h > 2 * s.atr_pct && s.rsi > 55 && s.rsi < 72) add("momentum", "long", 52 + Math.min(25, s.chg_1h / Math.max(s.atr_pct, 1e-9) * 3), `Strong last hour (+${f2(s.chg_1h)}%), RSI ${r} not yet stretched`);
+  if(p < s.low_20 && s.trend === "down") add("breakdown", "short", 55 + Math.min(25, (vr - 1) * 15), `Broke the low of the last 100 minutes (${fmtP(s.low_20)}) in a downtrend`);
+  return out;
+}
+// learning: each setup's graded record (wins and average R) nudges its confidence up or down
+const keyOf = i => i.strategy + "|" + mclass(i.symbol) + "|" + i.direction;
+function record(key){ const g = D.graded.filter(x => x.key === key); return {n: g.length, w: g.filter(x => x.r > 0).length, avg: mean(g.map(x => x.r))}; }
+function confidence(i){ const st = record(keyOf(i)), wr = (st.w + 2) / (st.n + 4); return Math.round(Math.max(1, Math.min(99, i.score * (.7 + .6 * wr)))); }
+
+// ---------------- data ----------------
+async function getJSON(u){ const r = await fetch(u, {cache: "no-store"}); if(!r.ok) throw new Error(r.status); return r.json(); }
+async function fetchBars(sym){ const j = await getJSON(`${GATE}/spot/candlesticks?currency_pair=${sym}_USDT&interval=5m&limit=1000`);
+  return j.map(x => ({t: +x[0] * 1000, v: +x[1], c: +x[2], h: +x[3], l: +x[4], o: +x[5]})).filter(x => x.c > 0).sort((a, b) => a.t - b.t); }
+async function pool(items, k, fn){ let i = 0; await Promise.all(Array.from({length: k}, async () => { while(i < items.length){ const it = items[i++]; try{ await fn(it); }catch(e){} } })); }
+function logE(kind, symbol, text, extra){ D.log.unshift(Object.assign({t: Date.now(), kind, symbol, text}, extra || {})); D.log = D.log.slice(0, 200); }
+
+// ---------------- the scan ----------------
+async function scan(){
+  if(busy) return; busy = true; let done = 0, got = 0; status = "Scanning"; paint();
+  await pool(COINS, 6, async sym => { const b = await fetchBars(sym); done++; status = `Scanning ${done}/${COINS.length}`;
+    if(b.length >= 220){ bars[sym] = b; snaps[sym] = snapshot(sym, b); got++; } });
+  feedDown = got === 0; $("offline").style.display = feedDown ? "block" : "none";
+  if(got){ D.counts.scanned += got; gradeIdeas(); checkPositions(true);
+    // new ideas: the best setup per coin, if it scores high enough and the coin has no open idea
+    const made = [];
+    Object.values(snaps).forEach(s => { if(D.market === "memes" && !MEMES.has(s.symbol)) return; if(D.ideas.some(i => i.symbol === s.symbol)) return;
+      const best = setups(s).filter(c => c.score >= MIN_SCORE).sort((a, b) => b.score - a.score)[0]; if(!best) return;
+      const i = Object.assign(best, {id: Date.now() + Math.random(), created_at: Date.now()}); i.confidence = confidence(i);
+      D.ideas.push(i); made.push(i); logE("IDEA", i.symbol, `${STRAT[i.strategy]}, ${i.direction}, ${i.confidence}% confidence`); });
+    agentStep(made); lastScan = Date.now(); }
+  busy = false; nextScanAt = Date.now() + (got ? SCAN_EVERY : 30000); status = ""; save(); paint();
+}
+function gradeIdeas(){
+  const now = Date.now();
+  D.ideas = D.ideas.filter(i => { const b = bars[i.symbol]; if(!b) return now - i.created_at < 864e5;
+    const end = i.created_at + i.horizon_min * 60000, long = i.direction === "long", risk = Math.abs(i.entry - i.stop) || 1e-12;
+    const done = (status_, px, t) => { const r = ((long ? px - i.entry : i.entry - px) / risk);
+      D.graded.unshift({key: keyOf(i), symbol: i.symbol, strategy: i.strategy, direction: i.direction, r: Math.round(r * 100) / 100, status: status_, closed_at: t, confidence: i.confidence});
+      D.graded = D.graded.slice(0, 1500); logE(status_.toUpperCase(), i.symbol, `${STRAT[i.strategy]} idea graded`, {r: Math.round(r * 100) / 100}); return false; };
+    const win = b.filter(x => x.t > i.created_at && x.t <= end);
+    for(const x of win){ if(long ? x.l <= i.stop : x.h >= i.stop) return done("lost", i.stop, x.t); if(long ? x.h >= i.target : x.l <= i.target) return done("won", i.target, x.t); }
+    if(now >= end) return done("expired", win.length ? win[win.length - 1].c : i.entry, end);
+    return true; });
+}
+
+// ---------------- the paper agent ----------------
+const A = () => D.agent;
+const priceOf = s => snaps[s] ? snaps[s].price : null;
+function uplOf(p){ const px = priceOf(p.symbol); if(px == null) return 0; return (px - p.entry) * p.qty * (p.direction === "long" ? 1 : -1) - p.qty * p.entry * COST(p.symbol); }
+const realized = () => A().closed.reduce((s, t) => s + t.pnl, 0), unrealized = () => A().open.reduce((s, p) => s + uplOf(p), 0), equity = () => A().start + realized() + unrealized();
+function lossToday(){ const k = dayKey(Date.now()); return A().closed.filter(t => dayKey(t.closed_at) === k).reduce((s, t) => s + t.pnl, 0) + unrealized(); }
+function agentStep(made){
+  const a = A(); let skipped = 0, why = "";
+  [...made].sort((x, y) => y.confidence - x.confidence).forEach(i => {
+    let no = !a.on ? "agent is off" : a.proven && !PROVEN[keyOf(i)] ? "not a proven setup" : a.open.some(p => p.symbol === i.symbol) ? "already holding" : a.open.length >= a.max_pos ? "position limit"
+      : lossToday() <= -equity() * a.daily_loss_pct / 100 ? "daily loss limit" : null;
+    if(no){ skipped++; why = no; deskBlock.add(i.symbol); return; }
+    const risk = equity() * a.risk_pct / 100, qty = Math.min(risk / Math.abs(i.entry - i.stop), equity() / a.max_pos / i.entry);  // never more than the whole balance across all open trades
+    a.open.push({id: i.id, symbol: i.symbol, direction: i.direction, strategy: i.strategy, entry: i.entry, stop: i.stop, target: i.target, qty, opened_at: Date.now(), until: Date.now() + i.horizon_min * 60000});
+    D.counts.taken++; logE(i.direction === "long" ? "BUY" : "SHORT", i.symbol, `${STRAT[i.strategy]} at ${fmtP(i.entry)}, ${usd2(qty * i.entry)}`); queueAct(i.direction === "long" ? "BUY" : "SHORT", i.symbol); });
+  if(skipped){ D.counts.blocked += skipped; logE("SKIP", "", `${skipped} idea${skipped > 1 ? "s" : ""} not taken: ${why}`); }
+}
+function closePos(p, px, why, t){
+  const a = A(), sg = p.direction === "long" ? 1 : -1, pnl = (px - p.entry) * p.qty * sg - p.qty * p.entry * COST(p.symbol);
+  a.open = a.open.filter(x => x !== p); a.closed.unshift(Object.assign({}, p, {exit_price: px, pnl, closed_at: t || Date.now(), why})); a.closed = a.closed.slice(0, 500);
+  logE("CLOSE", p.symbol, `${why.toLowerCase()} at ${fmtP(px)}`, {why, pnl}); queueAct("CLOSE", p.symbol, pnl); save();
+}
+// exits: candles catch anything that happened while the app was closed; live prices catch the rest
+function checkPositions(withBars){
+  const now = Date.now();
+  [...A().open].forEach(p => { const long = p.direction === "long";
+    if(withBars && bars[p.symbol]) for(const x of bars[p.symbol].filter(x => x.t > p.opened_at && x.t <= p.until)){
+      if(long ? x.l <= p.stop : x.h >= p.stop) return closePos(p, p.stop, "STOP", x.t); if(long ? x.h >= p.target : x.l <= p.target) return closePos(p, p.target, "TARGET", x.t); }
+    const px = priceOf(p.symbol); if(px == null) return;
+    if(long ? px <= p.stop : px >= p.stop) return closePos(p, p.stop, "STOP");
+    if(long ? px >= p.target : px <= p.target) return closePos(p, p.target, "TARGET");
+    if(now >= p.until) return closePos(p, px, "TIME"); });
+}
+// live prices for open trades and the coin in focus, every few seconds
+async function ticks(){
+  if(document.hidden || busy) return;
+  const want = [...new Set([...A().open.map(p => p.symbol), deskFocus].filter(Boolean))];
+  await Promise.all(want.map(async sym => { try{ const j = await getJSON(`${GATE}/spot/tickers?currency_pair=${sym}_USDT`), px = +(j[0] || {}).last;
+    if(!(px > 0) || !snaps[sym]) return; snaps[sym].price = px; const b = bars[sym], c = b && b[b.length - 1];
+    if(c){ c.c = px; c.h = Math.max(c.h, px); c.l = Math.min(c.l, px); } }catch(e){} }));
+  checkPositions(false);
+}
+
+// ---------------- desk focus (follows trades, otherwise cycles) ----------------
+let deskPin = null, deskPinAt = 0, deskFocus = null, deskBars = [], deskBarsFor = "", deskNodes = [], deskAct = null, deskQ = [], deskCyc = 0, deskCycAt = 0, deskCycling = false;
+const deskBlock = new Set();
+let S = {busy: false, agent: {open: [], closed: [], realized: 0, unrealized: 0}, open: []};
+function queueAct(kind, symbol, pnl){ deskQ.push({kind, symbol, pnl}); }
+function deskSymbols(){ const seen = new Set(), out = [], push = s => { if(s && snaps[s] && !seen.has(s)){ seen.add(s); out.push(s); } };
+  if(deskAct && Date.now() - deskAct.at < 120000) push(deskAct.symbol); A().open.forEach(p => push(p.symbol));
+  [...D.ideas].sort((a, b) => b.confidence - a.confidence).forEach(i => push(i.symbol));
+  Object.values(snaps).sort((a, b) => Math.abs(b.chg_1h) - Math.abs(a.chg_1h)).forEach(s => push(s.symbol)); return out.slice(0, 6); }
+
+function nice(s){ return (s || "").replace("-USD", "").replace("=X", "").replace("=F", "").replace(/\d{3,}$/, ""); }
+let deskStyle = localStorage.getItem("trq_ring") || "pulse";
+const deskRS = {win: null, draw: 0, ang: {}, seenAct: null, burst: [], shockAt: 0, bars: new Array(60).fill(0), gal: null};
+const GRN = "95,208,143", RED = "255,123,143";
+function setRingStyle(v){ deskStyle = v; localStorage.setItem("trq_ring", v); deskRS.draw = 0;
+  document.querySelectorAll("#dk-sty button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); }
+function bez(p, q){ const r = 1 - q; return [r * r * p.sx + 2 * r * q * p.mx + q * q * p.ex, r * r * p.sy + 2 * r * q * p.my + q * q * p.ey]; }
+function ringGlow(g, cx, cy, r, col, a){ const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); }
+// The centre: woven threads that breathe and turn, with bright comets running along some strands
+function ringWeave(g, cx, cy, R, t, ac, flare){
+  const spin = S.busy ? 2.4 : 1; g.save(); g.globalCompositeOperation = "lighter";
+  for(let k = 0; k < 38; k++){ const rr = R * .86 + 9 * Math.sin(k * 1.7 + t * .7) + flare * 10, sq = .56 + .36 * Math.abs(Math.sin(k * 1.3 + t * .35)), rot = k * .166 + t * .09 * (k % 2 ? 1 : -1.2) * spin;
+    g.beginPath(); g.ellipse(cx, cy, rr, rr * sq, rot, 0, Math.PI * 2); g.strokeStyle = `rgba(${ac},${.05 + .09 * Math.abs(Math.sin(k * .7 + t * .8)) + flare * .15})`; g.lineWidth = 1; g.stroke();
+    if(k < 18){ const r2 = R * (.18 + .03 * k) + 4 * Math.sin(k + t * 1.1), sq2 = .5 + .4 * Math.abs(Math.sin(k * 2.1 + t * .5)); g.beginPath(); g.ellipse(cx, cy, r2, r2 * sq2, -rot * 1.3, 0, Math.PI * 2); g.strokeStyle = `rgba(${ac},${.06 + .08 * Math.abs(Math.sin(k + t))})`; g.stroke(); }
+    if(k % 3 === 0){ const st = t * 2.1 * (k % 6 ? 1 : -1) * spin + k; g.beginPath(); g.ellipse(cx, cy, rr, rr * sq, rot, st, st + .55);
+      g.strokeStyle = `rgba(${ac},${.6 + .3 * Math.sin(t * 2 + k)})`; g.lineWidth = 1.7; g.shadowBlur = 8; g.shadowColor = `rgba(${ac},.9)`; g.stroke(); g.shadowBlur = 0; g.lineWidth = 1; } }
+  g.restore();
+}
+// ---- centre visuals: click the ring to move to the next one ----
+// Vortex: sparks spiral into the core and are reborn at the edge
+function visVortex(g, cx, cy, R, t, ac, flare){
+  const rs = deskRS; if(!rs.vx) rs.vx = Array.from({length: 340}, () => ({r: 40 + Math.random() * (R - 40), a: Math.random() * 7, s: .4 + Math.random(), z: Math.random()}));
+  if(!rs.jet) rs.jet = [];
+  const tilt = .5 + .1 * Math.sin(t * .45);
+  g.save(); g.globalCompositeOperation = "lighter"; g.lineCap = "round";
+  rs.vx.forEach(p => { p.r -= (.18 + .5 * p.s) * (1 + 2 * flare) * (S.busy ? 1.8 : 1); if(p.r < 10){ p.r = R * (.9 + .15 * Math.random()); p.a = Math.random() * 7; }
+    const sp = 22 / p.r * p.s; p.a += sp * .9; const al = Math.min(1, (R - p.r) / 30) * Math.min(1, (p.r - 10) / 25), front = .55 + .45 * Math.sin(p.a);
+    g.beginPath(); g.ellipse(cx, cy, p.r, p.r * tilt, 0, p.a - sp * 5, p.a); g.strokeStyle = `rgba(${ac},${al * front * (.25 + .6 * p.z)})`; g.lineWidth = (.6 + 1.6 * p.z) * (.7 + .5 * front); g.stroke(); });
+  for(const dir of [-1, 1]) if(Math.random() < .7) rs.jet.push({x: (Math.random() - .5) * 5, y: 0, v: 1.6 + Math.random() * 2.2, dir, life: 1});
+  rs.jet = rs.jet.filter(j => { j.y += j.v * j.dir * (1 + flare); j.x *= 1.025; j.life -= .02; if(j.life <= 0) return false;
+    g.beginPath(); g.moveTo(cx + j.x, cy + j.y - j.v * 4 * j.dir); g.lineTo(cx + j.x, cy + j.y); g.strokeStyle = `rgba(${ac},${j.life * .6})`; g.lineWidth = 1.3; g.stroke(); return true; });
+  g.beginPath(); g.ellipse(cx, cy, 30 + 2 * Math.sin(t * 3), (30 + 2 * Math.sin(t * 3)) * tilt, 0, 0, 7); g.strokeStyle = `rgba(255,240,200,.75)`; g.lineWidth = 2; g.stroke();
+  g.restore(); g.lineWidth = 1;
+  ringGlow(g, cx, cy, 34 + 6 * Math.sin(t * 3), ac, .55 + .3 * flare); ringGlow(g, cx, cy, 9, "255,246,220", .95);
+}
+// Price ring: the selected coin's last six hours wrapped around the core; a head sweeps round to the newest price
+function visPrice(g, cx, cy, R, t, ac, flare){
+  const b = deskBarsFor === deskFocus ? deskBars : [], n = b.length;
+  if(n < 5){ visWeave(g, cx, cy, R, t, ac, flare); return; }
+  const cl = b.map(x => x[4]), lo = Math.min(...b.map(x => x[3])), hi = Math.max(...b.map(x => x[2])), vmax = Math.max(...b.map(x => x[5] || 0)) || 1;
+  const r0 = R * .26, r1 = R * .98, rad = v => r0 + 6 + (v - lo) / Math.max(1e-12, hi - lo) * (r1 - r0 - 6), ang = i => -Math.PI / 2 + i / n * Math.PI * 2;
+  const reveal = Math.min(1, (performance.now() - deskRS.modeAt) / 1400), upto = Math.max(2, Math.floor(n * reveal));
+  for(let i = 0; i < upto; i++){ const a = ang(i), v = (b[i][5] || 0) / vmax; g.beginPath(); g.moveTo(cx + r0 * Math.cos(a), cy + r0 * Math.sin(a)); g.lineTo(cx + (r0 + 2 + v * 10) * Math.cos(a), cy + (r0 + 2 + v * 10) * Math.sin(a)); g.strokeStyle = `rgba(${ac},.3)`; g.lineWidth = 1.6; g.stroke(); }
+  g.lineWidth = 1;
+  const path = () => { g.beginPath(); for(let i = 0; i < upto; i++){ const a = ang(i), r = rad(cl[i]); i ? g.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)) : g.moveTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); } };
+  path(); for(let i = upto - 1; i >= 0; i--){ const a = ang(i); g.lineTo(cx + (r0 + 4) * Math.cos(a), cy + (r0 + 4) * Math.sin(a)); } g.closePath();
+  const gr = g.createRadialGradient(cx, cy, r0, cx, cy, r1); gr.addColorStop(0, `rgba(${ac},.02)`); gr.addColorStop(1, `rgba(${ac},.28)`); g.fillStyle = gr; g.fill();
+  path(); g.strokeStyle = `rgba(${ac},.95)`; g.lineWidth = 1.8; g.shadowBlur = 10; g.shadowColor = `rgba(${ac},.8)`; g.stroke(); g.shadowBlur = 0; g.lineWidth = 1;
+  [r0 + 6, rad(cl[n - 1]), r1].forEach((r, k) => { g.setLineDash(k === 1 ? [2, 4] : [1, 6]); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.strokeStyle = `rgba(255,255,255,${k === 1 ? .22 : .08})`; g.stroke(); }); g.setLineDash([]);
+  for(let j = 0; j < 4; j++){ const f = ((t * .12 + j / 4) % 1) * (upto - 1), i0 = Math.floor(f), fr = f - i0, i1 = Math.min(upto - 1, i0 + 1), a = ang(i0) + (ang(i1) - ang(i0)) * fr, r = rad(cl[i0]) + (rad(cl[i1]) - rad(cl[i0])) * fr;
+    ringGlow(g, cx + r * Math.cos(a), cy + r * Math.sin(a), 7, "255,246,220", .8); }
+  const hd = (t * .25) % 1, ha = -Math.PI / 2 + hd * Math.PI * 2; g.beginPath(); g.moveTo(cx + r0 * Math.cos(ha), cy + r0 * Math.sin(ha)); g.lineTo(cx + r1 * Math.cos(ha), cy + r1 * Math.sin(ha)); g.strokeStyle = `rgba(${ac},.35)`; g.stroke();
+  const la = ang(upto - 1), lr = rad(cl[upto - 1]); ringGlow(g, cx + lr * Math.cos(la), cy + lr * Math.sin(la), 10 + 3 * Math.sin(t * 5), ac, .9);
+  g.font = "600 9px system-ui,sans-serif"; g.textAlign = "left"; g.fillStyle = "rgba(255,255,255,.45)"; g.fillText(fmtP(hi), cx + 6, cy - r1 - 3);
+}
+function fmtP(v){ return v >= 100 ? v.toFixed(2) : v >= 1 ? v.toFixed(4) : v.toPrecision(4); }
+// Globe: a turning sphere of points with orbit rings, like the market seen from space
+function visGlobe(g, cx, cy, R, t, ac, flare){
+  const rs = deskRS, N = 240, Rs = R * .9; if(!rs.gl){ rs.gl = []; for(let i = 0; i < N; i++){ const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), th = i * 2.39996; rs.gl.push([Math.cos(th) * r, y, Math.sin(th) * r]); } }
+  const ry = t * .35 * (S.busy ? 2 : 1), tilt = .4, cr = Math.cos(ry), sr = Math.sin(ry), ct = Math.cos(tilt), st = Math.sin(tilt);
+  const pts = rs.gl.map(([x, y, z]) => { const x1 = x * cr + z * sr, z1 = -x * sr + z * cr, y1 = y * ct - z1 * st, z2 = y * st + z1 * ct; return [cx + x1 * Rs, cy + y1 * Rs, z2]; }).sort((a, b) => a[2] - b[2]);
+  ringGlow(g, cx, cy, Rs * 1.1, ac, .1 + .2 * flare);
+  pts.forEach(([x, y, z]) => { g.beginPath(); g.arc(x, y, .8 + 1.4 * (z + 1) / 2, 0, 7); g.fillStyle = `rgba(${ac},${.12 + .7 * (z + 1) / 2})`; g.fill(); });
+  for(let k = 0; k < 4; k++){ const ex = Rs * Math.abs(Math.sin(ry + k * Math.PI / 4)); g.beginPath(); g.ellipse(cx, cy, Math.max(.5, ex), Rs, tilt * .35, 0, 7); g.strokeStyle = `rgba(${ac},.07)`; g.stroke(); }
+  { const rg = g.createRadialGradient(cx, cy, Rs * .86, cx, cy, Rs * 1.14); rg.addColorStop(0, `rgba(${ac},0)`); rg.addColorStop(.5, `rgba(${ac},${.22 + .2 * flare})`); rg.addColorStop(1, `rgba(${ac},0)`); g.fillStyle = rg; g.beginPath(); g.arc(cx, cy, Rs * 1.14, 0, 7); g.fill(); }
+  if(!rs.routes || t - rs.routesAt > 2.4){ rs.routesAt = t; rs.routes = Array.from({length: 5}, () => [Math.floor(Math.random() * N), Math.floor(Math.random() * N), Math.random()]); }
+  const proj = i => { const [x, y, z] = rs.gl[i], x1 = x * cr + z * sr, z1 = -x * sr + z * cr; return [cx + x1 * Rs, cy + (y * ct - z1 * st) * Rs, y * st + z1 * ct]; };
+  rs.routes.forEach(([i, j, o]) => { const A1 = proj(i), B1 = proj(j); if(A1[2] < 0 || B1[2] < 0) return; const mx = (A1[0] + B1[0]) / 2, my = (A1[1] + B1[1]) / 2, lift = 1.35, qx = cx + (mx - cx) * lift, qy = cy + (my - cy) * lift - 18;
+    const life = Math.min(1, (t - rs.routesAt) / 1.2), fp = {sx: A1[0], sy: A1[1], mx: qx, my: qy, ex: B1[0], ey: B1[1]};
+    g.beginPath(); g.moveTo(A1[0], A1[1]); for(let s = 1; s <= 20 * life; s++){ const [x, y] = bez(fp, s / 20); g.lineTo(x, y); } g.strokeStyle = `rgba(${ac},.55)`; g.lineWidth = 1.2; g.stroke(); g.lineWidth = 1;
+    const [sx2, sy2] = bez(fp, Math.min(life, (t * .8 + o) % 1)); ringGlow(g, sx2, sy2, 6, "255,246,220", .9); ringGlow(g, A1[0], A1[1], 5, ac, .8);
+    const pg = t - rs.routesAt - 1.2; if(pg > 0){ const pr = 3 + pg * 16; g.beginPath(); g.ellipse(B1[0], B1[1], pr, pr * .5, 0, 0, 7); g.strokeStyle = `rgba(${ac},${Math.max(0, .8 - pg * .7)})`; g.stroke(); ringGlow(g, B1[0], B1[1], 7, ac, Math.max(0, .8 - pg * .6)); } });
+  [[1.12, .28, t * .6], [1.2, .5, -t * .4]].forEach(([k, sq, a]) => { g.beginPath(); g.ellipse(cx, cy, Rs * k, Rs * k * sq, .35, 0, Math.PI * 2); g.strokeStyle = `rgba(${ac},.18)`; g.stroke();
+    const px = cx + Rs * k * Math.cos(a) * Math.cos(.35) - Rs * k * sq * Math.sin(a) * Math.sin(.35), py = cy + Rs * k * Math.cos(a) * Math.sin(.35) + Rs * k * sq * Math.sin(a) * Math.cos(.35); ringGlow(g, px, py, 7, ac, .9); });
+}
+// Weave: the original woven threads with comets on some strands
+function visWeave(g, cx, cy, R, t, ac, flare){ ringWeave(g, cx, cy, R, t, ac, flare); }
+// Money: a big $ built from ~500 gold sparks that fly in from the ring, with a shine sweeping across it,
+// coins spinning on an orbit around it (behind and in front), and little $ signs floating up like cash.
+// A trade blows the sparks apart and they snap back together.
+function dollarPts(size){ const c = document.createElement("canvas"); c.width = c.height = size; const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.font = `800 ${size * .92}px system-ui,sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("$", size / 2, size / 2 + size * .05);
+  const d = x.getImageData(0, 0, size, size).data, pts = [], step = 4;
+  for(let y = 0; y < size; y += step) for(let xx = 0; xx < size; xx += step) if(d[(y * size + xx) * 4 + 3] > 140) pts.push([xx / size - .5, y / size - .5]);
+  return pts; }
+function drawCoin(g, x, y, r, spin, ac, a){ const wd = Math.max(1.2, r * Math.abs(Math.cos(spin)));
+  const gr = g.createLinearGradient(x - wd, y - r, x + wd, y + r); gr.addColorStop(0, `rgba(255,236,170,${a})`); gr.addColorStop(.5, `rgba(${ac},${a})`); gr.addColorStop(1, `rgba(120,90,30,${a})`);
+  g.beginPath(); g.ellipse(x, y, wd, r, 0, 0, 7); g.fillStyle = gr; g.fill(); g.strokeStyle = `rgba(90,65,20,${a})`; g.lineWidth = 1; g.stroke();
+  if(wd > r * .55){ g.fillStyle = `rgba(80,58,16,${a * .9})`; g.font = `800 ${Math.round(r * 1.2)}px system-ui,sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("$", x, y + .5); g.textBaseline = "alphabetic"; }
+  if(wd > r * .8){ g.beginPath(); g.ellipse(x - wd * .32, y - r * .4, wd * .32, r * .16, -.5, 0, 7); g.fillStyle = `rgba(255,252,235,${a * .55})`; g.fill(); } }
+function visMoney(g, cx, cy, R, t, ac, flare){
+  const rs = deskRS, now = performance.now(), since = now - rs.modeAt;
+  if(!rs.mp) rs.mp = dollarPts(220).map(([u, v]) => ({u, v, x: 0, y: 0, ox: 0, oy: 0, ph: Math.random() * 7, dl: 0}));
+  if(rs.mpFor !== rs.modeAt){ rs.mpFor = rs.modeAt; rs.cash = []; rs.feed = []; rs.sparks = []; rs.pulse = 0;
+    rs.mp.forEach(p => { const a = Math.random() * 7, r = R * (1.3 + Math.random() * .7); p.x = p.ox = cx + r * Math.cos(a); p.y = p.oy = cy + r * Math.sin(a); p.dl = Math.random() * 400 + (p.v + .5) * 700; }); }
+  const box = R * 2.15, bobY = 4 * Math.sin(t * 1.6);
+  // every 8 s the $ flips once round like a tossed coin; in between it sways
+  const cyc = (since / 8000) % 1, fl = since > 3000 && cyc > .8 ? (cyc - .8) / .2 : 0, fe = fl * fl * (3 - 2 * fl);
+  const ang = fe * Math.PI * 2 + .45 * Math.sin(t * .8), ca = Math.cos(ang), sa = Math.sin(ang);
+  rs.pulse = (rs.pulse || 0) * .94;
+  // light rays turning slowly behind the $
+  g.save(); g.globalCompositeOperation = "lighter"; g.translate(cx, cy + bobY); g.rotate(t * .12);
+  for(let k = 0; k < 14; k++){ const a = k / 14 * Math.PI * 2, wd = .07 + .04 * Math.sin(t * 1.3 + k * 2.1), L = R * (1.15 + .15 * Math.sin(t + k));
+    const gr = g.createRadialGradient(0, 0, R * .15, 0, 0, L); gr.addColorStop(0, `rgba(${ac},${.09 + .1 * rs.pulse + .1 * flare})`); gr.addColorStop(1, `rgba(${ac},0)`);
+    g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, L, a - wd, a + wd); g.closePath(); g.fillStyle = gr; g.fill(); }
+  g.restore();
+  ringGlow(g, cx, cy, R * (.9 + .05 * Math.sin(t * 2)), ac, .16 + .25 * flare + .2 * rs.pulse);
+  g.save(); g.translate(cx, cy + box * .5 + bobY); g.scale(1, .2); ringGlow(g, 0, 0, R * .75, ac, .3 + .25 * rs.pulse); g.restore();
+  // coins on a tilted orbit: the far half first, the near half after the $
+  // the $ itself: sparks turn in 3D, leave streaks when they move fast, a shine sweeps across
+  g.save(); g.globalCompositeOperation = "lighter"; g.lineCap = "round";
+  const gp = (t * .45) % 1.8 - .4;
+  rs.mp.forEach(p => { const z = p.u * sa, persp = 1 / (1 + z * .6);
+    const tx0 = cx + p.u * ca * box * persp + Math.sin(t * 2 + p.ph), ty0 = cy + p.v * box * persp + bobY + Math.cos(t * 1.7 + p.ph);
+    const blow = flare * (1.1 + .6 * Math.sin(p.ph * 3)), tx = tx0 + (tx0 - cx) * blow, ty = ty0 + (ty0 - cy) * blow;
+    p.ox = p.x; p.oy = p.y; if(since > p.dl){ const k = fl ? .4 : .09; p.x += (tx - p.x) * k; p.y += (ty - p.y) * k; }
+    const d = (p.u + p.v) / 2 + .5, sh = Math.exp(-((d - gp) ** 2) / .006), br = Math.max(.3, Math.min(1, .72 - z * .7)), sp = Math.hypot(p.x - p.ox, p.y - p.oy);
+    const col = sh > .25 ? `rgba(255,246,220,${.5 + .5 * sh})` : `rgba(${ac},${br * (.5 + .25 * Math.sin(t * 3 + p.ph * 2))})`;
+    if(sp > 1.3){ g.beginPath(); g.moveTo(p.x - (p.x - p.ox) * 2.5, p.y - (p.y - p.oy) * 2.5); g.lineTo(p.x, p.y); g.strokeStyle = col; g.lineWidth = 1.6; g.stroke(); }
+    else { g.beginPath(); g.arc(p.x, p.y, (1.25 + 1.2 * sh) * persp, 0, 7); g.fillStyle = col; g.fill(); } });
+  // sparks from coins that crash into the $
+  rs.sparks = rs.sparks.filter(k => { k.x += k.vx; k.y += k.vy; k.vy += .1; k.vx *= .97; k.life -= .028; if(k.life <= 0) return false;
+    g.beginPath(); g.moveTo(k.x - k.vx * 2.5, k.y - k.vy * 2.5); g.lineTo(k.x, k.y); g.strokeStyle = `rgba(255,236,170,${k.life})`; g.lineWidth = 1.4; g.stroke(); return true; });
+  g.restore(); g.lineWidth = 1;
+  // every so often a coin flies in from the net on an arc and bursts into the $
+  if(!rs.feedAt || now - rs.feedAt > 850){ rs.feedAt = now; const a = Math.random() * 7, r = R * 1.8;
+    rs.feed.push({sx: cx + r * Math.cos(a), sy: cy + r * Math.sin(a), tx: cx + (Math.random() - .5) * R * .5, ty: cy + (Math.random() - .5) * R * .9, born: now, sp: Math.random() * 7, bend: (Math.random() - .5) * R * 1.2}); }
+  rs.feed = rs.feed.filter(f => { const q = (now - f.born) / 1100;
+    if(q >= 1){ for(let i = 0; i < 16; i++){ const a = Math.random() * 7, v = 1.2 + Math.random() * 3.2; rs.sparks.push({x: f.tx, y: f.ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, life: 1}); } rs.pulse = Math.min(1, rs.pulse + .45); return false; }
+    const e = q * q, fp = {sx: f.sx, sy: f.sy, mx: (f.sx + f.tx) / 2 + f.bend, my: (f.sy + f.ty) / 2 - R * .4, ex: f.tx, ey: f.ty}, [x, y] = bez(fp, e), [x0, y0] = bez(fp, Math.max(0, e - .1));
+    const tg = g.createLinearGradient(x0, y0, x, y); tg.addColorStop(0, `rgba(${ac},0)`); tg.addColorStop(1, `rgba(${ac},${.7 * Math.min(1, q * 4)})`);
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y); g.strokeStyle = tg; g.lineWidth = 2.4; g.stroke(); g.lineWidth = 1;
+    ringGlow(g, x, y, 9, ac, .8 * Math.min(1, q * 4)); ringGlow(g, x, y, 3.5, "255,246,220", Math.min(1, q * 4)); return true; });
+  // little $ signs drifting up and turning
+  if(!rs.cashAt || now - rs.cashAt > 380){ rs.cashAt = now; rs.cash.push({x: cx + (Math.random() - .5) * R * 1.6, y: cy + R * .75, born: now, s: 9 + Math.random() * 9, ph: Math.random() * 7}); }
+  rs.cash = rs.cash.filter(c => { const age = (now - c.born) / 2800; if(age > 1) return false;
+    g.save(); g.translate(c.x + Math.sin(age * 6 + c.ph) * 9, c.y - age * R * 1.6); g.rotate(Math.sin(age * 4 + c.ph) * .5); g.scale(Math.cos(age * 5 + c.ph), 1);
+    g.font = `700 ${c.s}px system-ui,sans-serif`; g.textAlign = "center"; g.fillStyle = `rgba(${ac},${Math.sin(age * Math.PI) * .75})`; g.fillText("$", 0, 0); g.restore(); return true; });
+}
+const VIS = [{name: "WEAVE", fn: visWeave}, {name: "VORTEX", fn: visVortex}, {name: "PRICE RING", fn: visPrice}, {name: "GLOBE", fn: visGlobe}, {name: "MONEY", fn: visMoney}];
+deskRS.mode = Math.max(0, Math.min(VIS.length - 1, +(localStorage.getItem("trq_vis") || 0))); deskRS.prev = null; deskRS.modeAt = 0;
+function nextVis(){ const rs = deskRS; rs.prev = rs.mode; rs.mode = (rs.mode + 1) % VIS.length; rs.modeAt = performance.now(); rs.shockAt = performance.now(); localStorage.setItem("trq_vis", rs.mode); }
+document.addEventListener("mousemove", e => { const r = e.target.closest && e.target.closest("#dk-ring"); if(r){ const b = r.getBoundingClientRect(); deskRS.mouse = {x: e.clientX - b.left, y: e.clientY - b.top}; } else deskRS.mouse = null; });
+document.addEventListener("click", e => { const ring = e.target.closest && e.target.closest("#dk-ring"); if(ring && !e.target.closest(".dk-node")) nextVis(); });
+function ringCentre(g, cx, cy, R, t, ac, flare){
+  const rs = deskRS, p = Math.min(1, (performance.now() - rs.modeAt) / 700), e = 1 - Math.pow(1 - p, 3);
+  const ms = rs.mouse, tx = ms ? (ms.x - cx) * .05 : 0, ty = ms ? (ms.y - cy) * .05 : 0; rs.px = (rs.px || 0) + (tx - (rs.px || 0)) * .08; rs.py = (rs.py || 0) + (ty - (rs.py || 0)) * .08;
+  const draw = (m, alpha, sc, rot) => { sc *= 1.4 * (1 + .025 * Math.sin(t * 1.4)) * (1 + .06 * flare); rot += .05 * Math.sin(t * .3); g.save(); g.globalAlpha = alpha; g.translate(cx + rs.px, cy + rs.py); g.rotate(rot); g.scale(sc, sc); g.translate(-cx, -cy); VIS[m].fn(g, cx, cy, R, t, ac, flare); g.restore(); };
+  if(rs.prev != null && p < 1){ draw(rs.prev, 1 - e, 1 + .35 * e, .6 * e); draw(rs.mode, e, .6 + .4 * e, -.6 * (1 - e)); } else draw(rs.mode, 1, 1, 0);
+}
+function deskRing(t, ac){
+  const [g, w, h] = fit($("dk-ringc")), cx = w / 2, cy = h / 2, R = Math.min(w, h) * .2, rs = deskRS, A = S.agent;
+  const rx = w / 2 - 42, ry = h / 2 - 36, RW = R * 1.3, a0 = -Math.PI / 2;
+  const wn = A.closed.filter(x => x.pnl > 0).length + A.open.filter(x => x.upl > .005).length, ls = A.closed.filter(x => x.pnl < 0).length + A.open.filter(x => x.upl < -.005).length;
+  const n = wn + ls, share = n ? wn / n : .5, net = A.realized + A.unrealized;
+  rs.win = rs.win == null ? share : rs.win + (share - rs.win) * .05; rs.draw = Math.min(1, rs.draw + .016);
+  const ease = 1 - Math.pow(1 - rs.draw, 3), full = Math.PI * 2 * ease;
+  // a trade sends a wave through the whole net
+  if(deskAct && deskAct.at !== rs.seenAct){ const first = rs.seenAct === null; rs.seenAct = deskAct.at;
+    if(!first){ for(let k = 0; k < 42; k++) rs.burst.push({q: -k * .012, j: (Math.random() - .5) * 30, s: 1 + Math.random() * 1.8}); rs.shockAt = performance.now() + 1000; } }
+  const wave = rs.shockAt ? (performance.now() - rs.shockAt) / 1600 : 9, live = wave >= 0 && wave < 1, flare = live ? 1 - wave : 0;
+  if(!rs.dust) rs.dust = Array.from({length: 90}, () => ({x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * .0004, vy: -.0002 - Math.random() * .0005, s: .5 + Math.random() * 1.4, ph: Math.random() * 7}));
+  rs.dust.forEach(d => { d.x = (d.x + d.vx + 1) % 1; d.y = (d.y + d.vy * (1 + 3 * flare) + 1) % 1; g.beginPath(); g.arc(d.x * w, d.y * h, d.s, 0, 7); g.fillStyle = `rgba(${ac},${.12 + .25 * Math.max(0, Math.sin(t * 1.5 + d.ph))})`; g.fill(); });
+  // coins glide to their place on the orbit, and the whole orbit slowly turns
+  rs.drift = (rs.drift || 0) + .0007 * (S.busy ? 2.5 : 1);
+  const pos = {};
+  deskNodes.forEach(nd => { let an = rs.ang[nd.sym]; if(an == null) an = nd.a + .6; let d = nd.a - an; d = Math.atan2(Math.sin(d), Math.cos(d)); an += d * .07; rs.ang[nd.sym] = an;
+    const ad = an + rs.drift, bob = 4 * Math.sin(t * 1.3 + an * 3); pos[nd.sym] = {x: cx + rx * Math.cos(ad), y: cy + ry * Math.sin(ad) + bob}; });
+  for(const el of $("dk-nodes").children){ const p = pos[el.dataset.sym]; if(p){ el.style.left = p.x + "px"; el.style.top = p.y + "px"; } }
+  ringGlow(g, cx, cy, R * (1.05 + .04 * Math.sin(t * 1.6)), ac, .15 + .3 * flare);
+  $("dk-corebox").classList.toggle("ghost", VIS[rs.mode].fn === visMoney);
+  ringCentre(g, cx, cy, R, t, ac, flare);
+  // the net: a spoke from every coin into the ring, crossed by three web rings that sag toward the centre like a spider web
+  const P = deskNodes.map(nd => { const p = pos[nd.sym], dx = p.x - cx, dy = p.y - cy, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+    const sx = p.x - ux * 40, sy = p.y - uy * 18, ex = cx + ux * (RW + 18), ey = cy + uy * (RW + 18);
+    const sw = 16 + 7 * Math.sin(t * 1.1 + nd.a * 3) + 10 * flare * Math.sin(t * 9 + nd.a * 5);
+    return {sym: nd.sym, on: nd.sym === deskFocus, ang: Math.atan2(dy, dx), fp: {sx, sy, ex, ey, mx: (sx + ex) / 2 + uy * sw, my: (sy + ey) / 2 - ux * sw}}; }).sort((a, b) => a.ang - b.ang);
+  const RINGS = [.28, .56, .82], at = (p, f) => bez(p.fp, 1 - f);
+  if(P.length > 2) RINGS.forEach((f, ri) => { g.beginPath();
+    P.forEach((p, k) => { const q = P[(k + 1) % P.length], [x1, y1] = at(p, f), [x2, y2] = at(q, f), mx = (x1 + x2) / 2, my = (y1 + y2) / 2; if(k === 0) g.moveTo(x1, y1); g.quadraticCurveTo(mx + (cx - mx) * .14, my + (cy - my) * .14, x2, y2); });
+    g.setLineDash([3, 5]); g.lineDashOffset = -t * 12 * (ri % 2 ? 1 : -1); g.strokeStyle = `rgba(${ac},${.2 + .08 * Math.sin(t * 1.3 + ri * 1.7) + .3 * flare})`; g.stroke();
+    g.setLineDash([18, 560]); g.lineDashOffset = -t * (70 + ri * 25) * (ri % 2 ? -1 : 1); g.strokeStyle = `rgba(${ac},${.75 + .25 * flare})`; g.lineWidth = 1.6; g.shadowBlur = 6; g.shadowColor = `rgba(${ac},.9)`; g.stroke(); g.shadowBlur = 0; g.lineWidth = 1;
+    g.setLineDash([]); g.lineDashOffset = 0; });
+  rs.fp = null;
+  P.forEach((p, k) => { const fp = p.fp, rip = live ? Math.max(0, 1 - Math.abs(wave * 1.3 - k / P.length) * 3) : 0, al = p.on ? .95 : .32 + .6 * rip;
+    const lg = g.createLinearGradient(fp.sx, fp.sy, fp.ex, fp.ey); lg.addColorStop(0, `rgba(${ac},${al})`); lg.addColorStop(1, `rgba(${ac},${al * .3})`);
+    g.beginPath(); g.moveTo(fp.sx, fp.sy); g.quadraticCurveTo(fp.mx, fp.my, fp.ex, fp.ey); g.strokeStyle = lg; g.lineWidth = p.on ? 1.8 : 1; g.stroke(); g.lineWidth = 1;
+    const np = p.on ? 4 : 1;  // packets of data flowing into the core, faster on the coin in focus
+    for(let j = 0; j < np; j++){ const q = (t * (p.on ? .55 : .2) + k * .37 + j / np) % 1;
+      for(let m = 0; m < 5; m++){ const [x, y] = bez(fp, Math.max(0, q - m * .02)); g.beginPath(); g.arc(x, y, (p.on ? 2.7 - q : 1.6) * (1 - m * .17), 0, 7); g.fillStyle = `rgba(${ac},${(p.on ? 1 : .6) * (1 - q * .5) * (1 - m * .2)})`; g.fill(); }
+      if(q > .88){ const f2 = (q - .88) / .12; ringGlow(g, fp.ex, fp.ey, 4 + (p.on ? 16 : 9) * f2, "255,240,200", (p.on ? .7 : .4) * f2); } }
+    RINGS.forEach(f => { const [x, y] = at(p, f); g.beginPath(); g.arc(x, y, p.on ? 2.2 : 1.3, 0, 7); g.fillStyle = `rgba(${ac},${p.on ? .95 : .5 + .5 * rip})`; g.fill(); });
+    ringGlow(g, fp.ex, fp.ey, p.on ? 12 + 3 * Math.sin(t * 4) : 5 + 6 * rip, ac, p.on ? .65 : .3);
+    if(p.on) rs.fp = fp; });
+  g.textAlign = "left"; g.font = "600 9px system-ui,sans-serif"; g.fillStyle = "rgba(255,255,255,.4)"; g.fillText("AGENT P&L", 16, 20);
+  g.font = "700 16px system-ui,sans-serif"; g.fillStyle = net >= 0 ? `rgba(${ac},1)` : "rgba(255,255,255,.6)"; g.fillText((net > .005 ? "+" : net < -.005 ? "-" : "") + usd2(Math.abs(net)), 16, 39);
+  g.font = "600 10.5px system-ui,sans-serif"; const s1 = `${wn} W`, s2 = "  \u00b7  ", s3 = `${ls} L`, tx = 16;
+  g.fillStyle = `rgba(${ac},1)`; g.fillText(s1, tx, 55); g.fillStyle = "rgba(255,255,255,.35)"; g.fillText(s2, tx + g.measureText(s1).width, 55); g.fillStyle = "rgba(255,255,255,.55)"; g.fillText(s3, tx + g.measureText(s1 + s2).width, 55);
+  // sparks run down the focused spoke into the core, then rings ripple out
+  if(rs.fp) rs.burst = rs.burst.filter(b => { b.q += .017; if(b.q < 0) return true; if(b.q > 1) return false;
+    const [x, y] = bez(rs.fp, b.q), nx = -(rs.fp.ey - rs.fp.sy), ny = rs.fp.ex - rs.fp.sx, nl = Math.hypot(nx, ny) || 1, off = b.j * Math.sin(b.q * Math.PI);
+    g.beginPath(); g.arc(x + nx / nl * off, y + ny / nl * off, b.s, 0, 7); g.fillStyle = `rgba(${ac},${.95 - b.q * .4})`; g.fill(); return true; });
+  { const tr = A.open.find(x => x.symbol === deskFocus), idea = S.open.find(i => i.symbol === deskFocus), act = deskAct && Date.now() - deskAct.at < 6000 && deskAct.symbol === deskFocus ? deskAct : null;
+    const verb = act ? (act.kind === "BUY" ? "BOUGHT" : act.kind === "SHORT" ? "SOLD" : "CLOSED") : tr ? (tr.direction === "short" ? "SHORT" : "HOLDING") : deskCycling ? "CHECKING" : idea ? "IDEA" : "WATCHING";
+    const pl = act && act.kind === "CLOSE" ? act.pnl : tr ? tr.upl : null, txt = verb + "  " + nice(deskFocus || "") + (pl == null ? "" : "   " + (pl >= 0 ? "+" : "-") + usd2(Math.abs(pl)));
+    g.font = "700 10.5px system-ui,sans-serif"; const tw = g.measureText(txt).width + 22, py = cy + RW - 30;
+    g.beginPath(); g.roundRect(cx - tw / 2, py - 11, tw, 20, 10); g.fillStyle = "rgba(10,10,12,.72)"; g.fill(); g.strokeStyle = `rgba(${ac},${act ? .9 : .35})`; g.stroke();
+    g.textAlign = "center"; g.fillStyle = act ? `rgba(${ac},1)` : "rgba(255,255,255,.85)"; g.fillText(txt, cx, py + 3.5); }
+  // which visual is showing: name fades in after a click, dots always show where you are
+  { const since = (performance.now() - rs.modeAt) / 1000, al = since < 2.2 ? 1 : Math.max(0, 1 - (since - 2.2) * .6), y0 = cy + RW - 4;
+    g.textAlign = "center"; g.font = "600 9px system-ui,sans-serif"; g.fillStyle = `rgba(${ac},${al})`; g.fillText(VIS[rs.mode].name.split("").join(String.fromCharCode(8202)), cx, y0); }
+  if(live){ g.lineWidth = 2; for(const off of [0, .16, .32]){ const q = Math.min(1, wave + off); g.beginPath(); g.arc(cx, cy, 54 + q * R * 1.9, 0, 7); g.strokeStyle = `rgba(${ac},${(1 - q) * .7})`; g.stroke(); } g.lineWidth = 1; }
+}
+let deskRaf = 0;
+function deskTick(ts){ deskRaf = 0; if(page !== "desk" || document.hidden) return; deskRing(ts / 1000, accent()); deskRaf = requestAnimationFrame(deskTick); }
+
+
+// ---------------- painting ----------------
+function paint(){
+  const now = Date.now(), a = A();
+  if(deskQ.length && (!deskAct || now - deskAct.at > 4000)){ deskAct = Object.assign({at: now}, deskQ.shift()); if(now - deskPinAt > 60000) deskPin = null; }
+  const opens = a.open.map(p => Object.assign({}, p, {upl: uplOf(p), price: priceOf(p.symbol)}));
+  S = {busy, agent: {open: opens, closed: a.closed, realized: realized(), unrealized: unrealized()}, open: D.ideas};
+  const syms = deskSymbols(), recent = deskAct && now - deskAct.at < 20000;
+  if(deskPin && !snaps[deskPin]) deskPin = null;
+  deskCycling = !deskPin && !recent && syms.length > 1;
+  if(deskCycling && now - deskCycAt > 3000){ deskCyc = (deskCyc + 1) % syms.length; deskCycAt = now; }
+  deskFocus = deskPin || (recent ? deskAct.symbol : syms[Math.min(deskCyc, syms.length - 1)]) || null;
+  if(deskFocus && bars[deskFocus]){ deskBars = bars[deskFocus].slice(-72).map(x => [x.t, x.o, x.h, x.l, x.c, x.v]); deskBarsFor = deskFocus; }
+  // header
+  const left = Math.max(0, Math.ceil((nextScanAt - now) / 1000));
+  $("status").innerHTML = busy ? `<b>${esc(status)}</b>` : lastScan ? `Next scan in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}<br>${Object.keys(snaps).length} coins live` : "Starting";
+  if(page === "desk") paintDesk(syms, opens);
+  else if(page === "ideas") paintIdeas(); else if(page === "agent") paintAgent(opens); else paintMemes();
+}
+function paintDesk(syms, opens){
+  const a = A(), tot = realized() + unrealized(), wins = a.closed.filter(t => t.pnl > 0).length;
+  tween($("bal"), equity(), usd2);
+  $("balsub").innerHTML = `<span class="${cls(tot)}">${sgn(tot)}</span> · ${a.closed.length + a.open.length} trades · ${wins}W / ${a.closed.length - wins}L`;
+  $("agentstate").innerHTML = a.on ? (a.proven ? `<span class="acc">● waiting for proven setups</span>` : `<span class="acc">● agent on</span>`) : "agent off";
+  tween($("c1"), D.counts.scanned, v => Math.round(v).toLocaleString()); tween($("c2"), D.counts.blocked, v => Math.round(v).toLocaleString()); tween($("c3"), D.counts.taken, v => Math.round(v).toLocaleString());
+  $("ringcap").textContent = `Signal ring · ${Object.keys(snaps).length} coins · ${D.ideas.length} ideas`;
+  deskNodes = syms.map((sym, k) => ({sym, a: -Math.PI / 2 - Math.PI / 8 + k * Math.PI * 2 / Math.max(1, syms.length)}));
+  const box = $("dk-nodes"), keep = new Set(syms);
+  [...box.children].forEach(el => { if(!keep.has(el.dataset.sym)) el.remove(); });
+  deskNodes.forEach(n => { let el = [...box.children].find(e => e.dataset.sym === n.sym);
+    if(!el){ el = document.createElement("button"); el.className = "dk-node"; el.dataset.sym = n.sym; el.style.left = "50%"; el.style.top = "50%"; el.onclick = () => { deskPin = n.sym; deskPinAt = Date.now(); paint(); }; box.appendChild(el); }
+    const t = opens.find(p => p.symbol === n.sym), i = D.ideas.find(i => i.symbol === n.sym), s = snaps[n.sym];
+    const dot = t ? (Math.abs(t.upl) < .005 ? "" : t.upl > 0 ? "up" : "down") : i ? "idea" : "";
+    const sub = t ? `<small class="${t.upl > .005 ? "up" : t.upl < -.005 ? "down" : "faint"}">${sgn(t.upl)}</small>` : i ? `<small style="color:var(--acc-a)">idea ${i.confidence}%</small>` : s ? `<small class="faint">${pct(s.chg_1h)} 1h</small>` : "";
+    const html = `<i class="${dot}"></i><span>${esc(n.sym)}${sub}</span>`; if(el._h !== html){ el.innerHTML = html; el._h = html; }
+    el.classList.toggle("on", n.sym === deskFocus); });
+  // the coin in focus
+  const s = snaps[deskFocus], tr = opens.find(p => p.symbol === deskFocus), idea = D.ideas.find(i => i.symbol === deskFocus), last = a.closed.find(t => t.symbol === deskFocus);
+  const act = deskAct && Date.now() - deskAct.at < 6000 && deskAct.symbol === deskFocus ? deskAct : null;
+  $("fcap").textContent = act ? (act.kind === "BUY" ? "Bought" : act.kind === "SHORT" ? "Sold short" : "Closed") : tr ? (tr.direction === "short" ? "Short position" : "Holding") : idea ? "Open idea" : deskPin ? "Pinned" : "Watching";
+  $("fsym").textContent = deskFocus || "-";
+  $("fpx").textContent = s ? "$" + fmtP(s.price) : "-";
+  $("fchg").innerHTML = s ? `<span class="${s.chg_1h >= 0 ? "up" : "down"}">${pct(s.chg_1h)}</span> 1h · <span class="${s.chg_day >= 0 ? "up" : "down"}">${pct(s.chg_day)}</span> today` : "";
+  const kv = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
+  if(tr){ $("fkv").innerHTML = kv("Side", tr.direction === "long" ? "Long" : "Short") + kv("Size", usd2(tr.qty * tr.entry)) + kv("Entry", fmtP(tr.entry)) + kv("Now", `<span class="${cls(tr.upl)}">${sgn(tr.upl)}</span>`) + kv("Stop", fmtP(tr.stop)) + kv("Target", fmtP(tr.target));
+    $("fnote").textContent = `${STRAT[tr.strategy]}. Closes by ${hhmm(tr.until)} if neither level is hit.`; }
+  else if(idea){ $("fkv").innerHTML = kv("Side", idea.direction === "long" ? "Long" : "Short") + kv("Confidence", idea.confidence + "%") + kv("Entry", fmtP(idea.entry)) + kv("Stop", fmtP(idea.stop)) + kv("Target", fmtP(idea.target)) + kv("Ends", hhmm(idea.created_at + idea.horizon_min * 60000));
+    $("fnote").textContent = `${STRAT[idea.strategy]}: ${idea.why}.`; }
+  else if(s){ $("fkv").innerHTML = kv("RSI", s.rsi.toFixed(1)) + kv("Trend", s.trend) + kv("Volume", s.vol_ratio ? s.vol_ratio.toFixed(2) + "x" : "-") + kv("Range", s.atr_pct.toFixed(2) + "%");
+    $("fnote").innerHTML = last ? `Last trade here: <span class="${cls(last.pnl)}">${sgn(last.pnl)}</span> (${last.why.toLowerCase()}).` : "No setup on this coin right now."; }
+  else { $("fkv").innerHTML = ""; $("fnote").textContent = busy ? "The first scan is running." : ""; }
+  drawChart(tr || idea);
+  // activity
+  const rows = D.log.slice(0, 12), seen = paintDesk.seen || new Set(), first = !paintDesk.seen; paintDesk.seen = new Set(rows.map(e => e.t + e.kind + e.symbol));
+  $("log").innerHTML = rows.map(e => { const k = e.kind === "CLOSE" ? e.why : e.kind, tag = k === "SHORT" ? "SELL" : k;
+    const res = e.pnl != null ? `<b class="${cls(e.pnl)}">${sgn(e.pnl)}</b>` : e.r != null ? `<b class="${e.r > 0 ? "up" : e.r < 0 ? "down" : "faint"}">${e.r > 0 ? "+" : ""}${e.r}R</b>` : "<b></b>";
+    return `<div class="${!first && !seen.has(e.t + e.kind + e.symbol) ? "new" : ""}"><span>${hhmm(e.t)}</span><b class="k-${k}">${tag}</b><em><b>${esc(e.symbol)}</b> ${esc(e.text)}</em>${res}</div>`; }).join("") || `<p class="empty">Ideas, trades and grades appear here as they happen.</p>`;
+  $("logtime").textContent = new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit", second: "2-digit"});
+  if(!deskRaf) deskRaf = requestAnimationFrame(deskTick);
+}
+function drawChart(lv){
+  const [g, w, h] = fit($("chart")), b = (bars[deskFocus] || []).slice(-72);
+  if(b.length < 5){ g.fillStyle = "rgba(255,255,255,.35)"; g.font = "12px system-ui,sans-serif"; g.textAlign = "center"; g.fillText("Candles appear after the first scan.", w / 2, h / 2); return; }
+  let lo = Math.min(...b.map(x => x.l)), hi = Math.max(...b.map(x => x.h)); if(lv){ lo = Math.min(lo, lv.stop, lv.target); hi = Math.max(hi, lv.stop, lv.target); }
+  const pad = (hi - lo) * .06 || hi * .001; lo -= pad; hi += pad;
+  const padR = 58, ph = h - 16, pw = w - padR, bw = pw / b.length, y = v => 4 + (hi - v) / (hi - lo) * (ph - 8);
+  g.font = "10px system-ui,sans-serif"; g.textAlign = "left";
+  [hi, (hi + lo) / 2, lo].forEach(v => { g.strokeStyle = "rgba(255,255,255,.05)"; g.beginPath(); g.moveTo(0, y(v)); g.lineTo(pw, y(v)); g.stroke(); g.fillStyle = "rgba(255,255,255,.3)"; g.fillText(fmtP(v), pw + 5, y(v) + 3); });
+  b.forEach((x, i) => { const up = x.c >= x.o, cx = i * bw + bw / 2; g.strokeStyle = g.fillStyle = up ? "rgba(95,208,143,.9)" : "rgba(255,123,143,.9)";
+    g.beginPath(); g.moveTo(cx, y(x.h)); g.lineTo(cx, y(x.l)); g.stroke(); const top = y(Math.max(x.o, x.c)); g.fillRect(cx - bw * .32, top, bw * .64, Math.max(1, y(Math.min(x.o, x.c)) - top)); });
+  if(lv){ [[lv.target, "95,208,143", "target"], [lv.entry, "255,255,255", "entry"], [lv.stop, "255,123,143", "stop"]].forEach(([v, c, n]) => { g.setLineDash([4, 4]); g.strokeStyle = `rgba(${c},.75)`; g.beginPath(); g.moveTo(0, y(v)); g.lineTo(pw, y(v)); g.stroke(); g.setLineDash([]);
+      g.fillStyle = `rgba(${c},.95)`; g.fillText(n, 4, y(v) - 4); });
+    const at = lv.opened_at || lv.created_at, k = b.findIndex(x => x.t <= at && at < x.t + 300000);
+    if(k >= 0 && lv.opened_at){ const cx = k * bw + bw / 2, long = lv.direction === "long", py = long ? y(b[k].l) + 14 : y(b[k].h) - 14;
+      g.fillStyle = long ? "#5fd08f" : "#ff7b8f"; g.beginPath(); g.roundRect(cx - 17, py - 8, 34, 15, 7); g.fill(); g.fillStyle = "#0d0c0b"; g.textAlign = "center"; g.font = "700 9px system-ui,sans-serif"; g.fillText(long ? "BUY" : "SELL", cx, py + 3); g.textAlign = "left"; } }
+  const lp = b[b.length - 1].c; g.fillStyle = `rgba(${accent()},1)`; g.beginPath(); g.roundRect(pw + 2, y(lp) - 8, padR - 4, 16, 5); g.fill(); g.fillStyle = "#0d0c0b"; g.font = "700 10px system-ui,sans-serif"; g.fillText(fmtP(lp), pw + 6, y(lp) + 4);
+  g.fillStyle = "rgba(255,255,255,.3)"; g.font = "10px system-ui,sans-serif"; g.fillText("5-minute candles, last 6 hours", 0, h - 2);
+}
+function paintIdeas(){
+  const list = [...D.ideas].sort((a, b) => b.confidence - a.confidence);
+  $("ideacount").textContent = list.length ? list.length + " open" : "";
+  $("ideas").innerHTML = list.map(i => { const px = priceOf(i.symbol), risk = Math.abs(i.entry - i.stop) || 1e-12, r = px == null ? 0 : (i.direction === "long" ? px - i.entry : i.entry - px) / risk;
+    return `<div class="icard" data-sym="${esc(i.symbol)}"><div class="h"><div><b>${esc(i.symbol)}</b> <span class="chip ${i.direction === "short" ? "s" : ""}">${i.direction}</span></div><div class="conf">${i.confidence}%</div></div>
+      <div class="note" style="margin-top:4px"><b class="dim">${STRAT[i.strategy]}.</b> ${esc(i.why)}.</div>
+      <div class="lv"><div><small>Entry</small><b>${fmtP(i.entry)}</b></div><div><small>Stop</small><b>${fmtP(i.stop)}</b></div><div><small>Target</small><b>${fmtP(i.target)}</b></div><div><small>Now</small><b class="${r > 0 ? "up" : r < 0 ? "down" : ""}">${r > 0 ? "+" : ""}${r.toFixed(2)}R</b></div></div></div>`; }).join("")
+    || `<p class="empty">${busy ? "Scanning…" : "No open ideas. A new scan runs every 2 minutes while the app is open."}</p>`;
+  const keys = [...new Set(D.graded.map(x => x.key))].map(k => [k, record(k)]).sort((a, b) => b[1].n - a[1].n);
+  $("learn").innerHTML = keys.length ? `<tr><th>Setup</th><th>Ideas</th><th>Won</th><th>Avg R</th></tr>` + keys.slice(0, 20).map(([k, r]) => { const [st, mk, dir] = k.split("|");
+    return `<tr><td>${STRAT[st]}<br><small class="faint">${mk} · ${dir}</small></td><td>${r.n}</td><td>${Math.round(r.w / r.n * 100)}%</td><td class="${r.avg > 0 ? "up" : r.avg < 0 ? "down" : ""}">${r.avg > 0 ? "+" : ""}${r.avg.toFixed(2)}</td></tr>`; }).join("")
+    : `<tr><td class="empty">Nothing graded yet. Ideas are graded once they reach their target, stop or time limit.</td></tr>`;
+  $("graded").innerHTML = D.graded.slice(0, 15).map(x => `<tr><td><b>${esc(x.symbol)}</b><br><small class="faint">${STRAT[x.strategy]} · ${x.direction}</small></td><td class="faint">${hhmm(x.closed_at)}</td><td class="${x.r > 0 ? "up" : x.r < 0 ? "down" : ""}">${x.r > 0 ? "+" : ""}${x.r}R</td></tr>`).join("") || `<tr><td class="empty">None yet.</td></tr>`;
+}
+function paintAgent(opens){
+  const a = A(), tot = realized() + unrealized(), closed = a.closed, wins = closed.filter(t => t.pnl > 0).length, k = dayKey(Date.now());
+  const today = closed.filter(t => dayKey(t.closed_at) === k).reduce((s, t) => s + t.pnl, 0) + unrealized();
+  const tile = (n, v, s) => `<div><small>${n}</small><b>${v}</b><span>${s}</span></div>`;
+  $("atiles").innerHTML = tile("Balance", usd2(equity()), `started at ${usd2(a.start)}`) + tile("Total", `<span class="${cls(tot)}">${sgn(tot)}</span>`, `${(tot / a.start * 100).toFixed(2)}%`)
+    + tile("Today", `<span class="${cls(today)}">${sgn(today)}</span>`, `stops at -${a.daily_loss_pct}%`) + tile("Win rate", closed.length ? Math.round(wins / closed.length * 100) + "%" : "-", `${wins} won, ${closed.length - wins} lost`);
+  $("s-on").classList.toggle("on", a.on); $("s-proven").classList.toggle("on", a.proven); $("s-wake").classList.toggle("on", !!wake);
+  $("provennote").textContent = a.proven ? "On: no crypto or meme setup passed the PC backtest, so the agent waits and takes nothing. Turn this off to paper-trade the untested setups." : "Off: the agent paper-trades every setup, none of them tested on crypto.";
+  [["s-market", D.market], ["s-risk", String(a.risk_pct)], ["s-max", String(a.max_pos)]].forEach(([id, v]) => [...$(id).children].forEach(b => b.classList.toggle("on", b.dataset.v === v)));
+  $("opencount").textContent = opens.length ? `${opens.length} open` : "";
+  $("open").innerHTML = opens.map(p => `<div class="pos"><div><b>${esc(p.symbol)}</b> <span class="chip ${p.direction === "short" ? "s" : ""}">${p.direction}</span><br><small>${STRAT[p.strategy]} · ${usd2(p.qty * p.entry)} at ${fmtP(p.entry)} · until ${hhmm(p.until)}</small></div>
+    <div style="text-align:right"><b class="${cls(p.upl)}">${sgn(p.upl)}</b><br><button class="btn small" data-close="${p.id}">Close</button></div></div>`).join("") || `<p class="empty">${a.on ? "No open trades." : "The agent is off."}</p>`;
+  $("closedcount").textContent = closed.length ? `${closed.length} closed` : "";
+  $("closed").innerHTML = closed.slice(0, 25).map(t => `<div class="pos"><div><b>${esc(t.symbol)}</b> <small>${t.direction}</small><br><small>${hhmm(t.opened_at)} → ${hhmm(t.closed_at)} · ${t.why.toLowerCase()} · ${fmtP(t.entry)} → ${fmtP(t.exit_price)}</small></div><div style="text-align:right"><b class="${cls(t.pnl)}">${sgn(t.pnl)}</b></div></div>`).join("") || `<p class="empty">No closed trades yet.</p>`;
+}
+function spark(v){ if(!v || v.length < 2) return ""; const lo = Math.min(...v), hi = Math.max(...v), up = v[v.length - 1] >= v[0];
+  return `<svg viewBox="0 0 74 28" preserveAspectRatio="none"><polyline fill="none" stroke="${up ? "#5fd08f" : "#ff7b8f"}" stroke-width="1.5" points="${v.map((x, i) => (i / (v.length - 1) * 74).toFixed(1) + "," + (26 - (x - lo) / ((hi - lo) || 1) * 24).toFixed(1)).join(" ")}"/></svg>`; }
+function paintMemes(){
+  const list = Object.values(snaps).filter(s => MEMES.has(s.symbol)).sort((a, b) => b.chg_1h - a.chg_1h);
+  $("memes").innerHTML = list.map(s => `<div class="meme" data-sym="${s.symbol}"><div><b>${s.symbol}</b><small>$${fmtP(s.price)}${s.vol_surge ? ` · vol ${s.vol_surge.toFixed(1)}x usual` : ""}</small></div>${spark(s.spark)}<div class="r"><b class="${s.chg_1h >= 0 ? "up" : "down"}">${pct(s.chg_1h)}</b><small>${pct(s.chg_day)} today</small></div></div>`).join("")
+    || `<p class="empty">${busy ? "Scanning…" : "No meme prices yet."}</p>`;
+}
+
+// ---------------- controls ----------------
+function go(p){ page = p; document.querySelectorAll(".page").forEach(el => el.classList.toggle("on", el.id === "p-" + p)); [...$("tabs").children].forEach(b => b.classList.toggle("on", b.dataset.p === p)); window.scrollTo(0, 0); paint(); }
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if(b) go(b.dataset.p); });
+const watch = sym => { deskPin = sym; deskPinAt = Date.now(); go("desk"); };
+$("memes").addEventListener("click", e => { const r = e.target.closest("[data-sym]"); if(r) watch(r.dataset.sym); });
+$("ideas").addEventListener("click", e => { const r = e.target.closest("[data-sym]"); if(r) watch(r.dataset.sym); });
+$("open").addEventListener("click", e => { const b = e.target.closest("[data-close]"); if(!b) return; const p = A().open.find(x => String(x.id) === b.dataset.close); if(p){ const px = priceOf(p.symbol); if(px != null) closePos(p, px, "MANUAL"); paint(); } });
+$("s-on").onclick = () => { A().on = !A().on; save(); paint(); };
+$("s-proven").onclick = () => { A().proven = !A().proven; save(); paint(); };
+const seg = (id, fn) => $(id).addEventListener("click", e => { const b = e.target.closest("button"); if(b){ fn(b.dataset.v); save(); paint(); } });
+seg("s-market", v => D.market = v); seg("s-risk", v => A().risk_pct = +v); seg("s-max", v => A().max_pos = +v);
+$("s-wake").onclick = async () => { try{ if(wake){ await wake.release(); wake = null; } else if(navigator.wakeLock){ wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; paint(); }); } else alert("This phone doesn't let web apps keep the screen on."); }catch(e){ wake = null; } paint(); };
+$("reset").onclick = () => { if(!confirm("Reset the paper account to $10,000 and clear its trades?")) return; const a = A(); a.open = []; a.closed = []; D.counts.taken = 0; logE("SKIP", "", "Paper account reset to $10,000"); save(); paint(); };
+document.addEventListener("visibilitychange", () => { if(!document.hidden){ if(Date.now() >= nextScanAt) scan(); else ticks(); } });
+setInterval(() => { if(!document.hidden && !busy && Date.now() >= nextScanAt) scan(); paint(); }, 1000);
+setInterval(ticks, 4000);
+if("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
+paint(); scan();
+</script>
+</body></html>
